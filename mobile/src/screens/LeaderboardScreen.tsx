@@ -1,22 +1,61 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { theme } from '../theme';
 import { Card } from '../components/ui/Card';
-import { getLeaderboard, LeaderboardEntryDto } from '../api/leaderboard';
+import { getLeaderboard, getPointsLeaderboard } from '../api/leaderboard';
 import { ApiError } from '../api/client';
 
 const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
+type Mode = 'streak' | 'points';
+
+interface LeaderboardRow {
+  rank: number;
+  userId: number;
+  displayName: string;
+  value: number;
+  me: boolean;
+}
+
+const MODE_TEXT: Record<Mode, { title: string; info: string; icon: string }> = {
+  streak: {
+    title: 'Streak leaderboard',
+    info: 'Your longest ongoing streak, compared with your friends.',
+    icon: '🔥',
+  },
+  points: {
+    title: 'Points leaderboard',
+    info: 'All points earned from every habit since you joined, compared with your friends.',
+    icon: '⭐',
+  },
+};
+
+function fetchRows(mode: Mode): Promise<LeaderboardRow[]> {
+  if (mode === 'streak') {
+    return getLeaderboard().then((data) =>
+      data.map(({ streak, ...rest }) => ({ ...rest, value: streak }))
+    );
+  }
+  return getPointsLeaderboard().then((data) =>
+    data.map(({ points, ...rest }) => ({ ...rest, value: points }))
+  );
+}
+
 export const LeaderboardScreen: React.FC = () => {
-  const [entries, setEntries] = useState<LeaderboardEntryDto[]>([]);
+  const [mode, setMode] = useState<Mode>('streak');
+  const [entries, setEntries] = useState<LeaderboardRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getLeaderboard()
-      .then((data) => {
-        if (!cancelled) setEntries(data);
+    setIsLoading(true);
+    setError(null);
+    setEntries([]);
+
+    fetchRows(mode)
+      .then((rows) => {
+        if (!cancelled) setEntries(rows);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -26,23 +65,42 @@ export const LeaderboardScreen: React.FC = () => {
       .finally(() => {
         if (!cancelled) setIsLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mode]);
+
+  const text = MODE_TEXT[mode];
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.subhead}>WITH YOUR FRIENDS</Text>
-      <Text style={styles.title}>Streak leaderboard</Text>
-      <Text style={styles.info}>Your longest ongoing streak, compared with your friends.</Text>
+      <Text style={styles.title}>{text.title}</Text>
+
+      <View style={styles.segmentContainer}>
+        <TouchableOpacity
+          style={[styles.segmentBtn, mode === 'streak' && styles.segmentBtnActive]}
+          onPress={() => setMode('streak')}
+        >
+          <Text style={[styles.segmentText, mode === 'streak' && styles.segmentTextActive]}>🔥 Streak</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.segmentBtn, mode === 'points' && styles.segmentBtnActive]}
+          onPress={() => setMode('points')}
+        >
+          <Text style={[styles.segmentText, mode === 'points' && styles.segmentTextActive]}>⭐ Points</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Text style={styles.info}>{text.info}</Text>
 
       {isLoading && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
 
       {error && <Text style={styles.error}>{error}</Text>}
 
       {!isLoading && !error && entries.length <= 1 && (
-        <Text style={styles.info}>Add friends in the Profile tab to compare streaks.</Text>
+        <Text style={styles.info}>Add friends in the Profile tab to compare your progress.</Text>
       )}
 
       {entries.length > 0 && (
@@ -54,7 +112,9 @@ export const LeaderboardScreen: React.FC = () => {
                 {entry.displayName}
                 {entry.me ? ' (you)' : ''}
               </Text>
-              <Text style={styles.streak}>🔥 {entry.streak}</Text>
+              <Text style={styles.value}>
+                {text.icon} {entry.value}
+              </Text>
             </View>
           ))}
         </Card>
@@ -67,14 +127,25 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
   content: { padding: theme.spacing.containerMargin, paddingBottom: 40 },
   subhead: { fontSize: 13, color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
-  title: { fontSize: 26, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline },
+  title: { fontSize: 26, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline, marginBottom: 12 },
   info: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 8, marginBottom: 8, fontFamily: theme.fonts.body },
   error: { fontSize: 13, color: theme.colors.error, marginTop: 12, fontFamily: theme.fonts.body },
   loader: { marginTop: 24 },
+  segmentContainer: {
+    flexDirection: 'row',
+    backgroundColor: theme.colors.surfaceContainer,
+    borderRadius: theme.borderRadius.full,
+    padding: 4,
+    alignSelf: 'flex-start',
+  },
+  segmentBtn: { paddingVertical: 8, paddingHorizontal: 20, borderRadius: theme.borderRadius.full },
+  segmentBtnActive: { backgroundColor: theme.colors.surface, ...theme.shadows.card },
+  segmentText: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
+  segmentTextActive: { color: theme.colors.primaryDark, fontWeight: '700' },
   card: { marginTop: 12, paddingVertical: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: theme.borderRadius.lg },
   rowMe: { backgroundColor: theme.colors.secondaryContainer },
   rank: { width: 32, fontSize: 18, textAlign: 'center', fontWeight: '700', color: theme.colors.onSurface },
   name: { flex: 1, fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
-  streak: { fontSize: 16, fontWeight: '800', color: theme.colors.primaryDark, fontFamily: theme.fonts.headline },
+  value: { fontSize: 16, fontWeight: '800', color: theme.colors.primaryDark, fontFamily: theme.fonts.headline },
 });

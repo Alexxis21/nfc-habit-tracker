@@ -23,6 +23,11 @@ public interface ScanLogRepository extends JpaRepository<ScanLog, Long> {
         Long getCount();
     }
 
+    interface UserPoints{
+        Long getUserId();
+        Long getPoints();
+    }
+
     @Query(value = """
         SELECT habit_id AS habitId,
                    (scanned_at AT TIME ZONE :zone)::date AS day,
@@ -40,5 +45,17 @@ public interface ScanLogRepository extends JpaRepository<ScanLog, Long> {
             @Param("zone") String zone,
             @Param("from") Instant from,
             @Param("to") Instant to);
+
+
+    @Query("""
+        SELECT s.user.id AS userId, SUM(s.pointsAwarded) AS points
+        FROM ScanLog s
+        WHERE s.user.id IN :userIds
+            AND s.status = com.habitapp.scan.ScanStatus.SUCCESS
+        GROUP BY s.user.id
+        """)
+    List<UserPoints> sumPoints(
+        @Param("userIds") List<Long> userIds);
+    
             
 }

@@ -46,7 +46,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
 
         <View style={styles.progressLabelRow}>
           <Text style={styles.progressLabel}>
-            {Math.min(habit.streak, habit.targetDaysPerWeek)}/{habit.targetDaysPerWeek} days of week.
+            {Math.min(habit.streak, habit.targetDaysPerWeek)}/{habit.targetDaysPerWeek} days per week.
           </Text>
           <Text style={[styles.statusLabel, habit.completedToday ? styles.statusDone : styles.statusPending]}>
             {getDailyStatusLabel(habit.todayCount, habit.dailyTargetCount, habit.completedToday)}

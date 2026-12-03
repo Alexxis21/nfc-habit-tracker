@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.habitapp.auth.UserPrincipal;
 import com.habitapp.social.dto.LeaderboardEntryDto;
+import com.habitapp.social.dto.PointsLeaderboardEntryDto;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,5 +33,12 @@ public class LeaderboardController {
         @RequestParam(required = false) String timeZone
     ) {
         return leaderboardService.getLeaderboard(principal.getUser(), timeZone);
+    }
+
+    @Operation(summary = "Points leaderboard",
+            description = "Ranks the caller and their accepted friends by total points earned from all successful scans. Ties share a rank.")
+    @GetMapping("/points")
+    public List<PointsLeaderboardEntryDto> getPointsLeaderboard(@AuthenticationPrincipal UserPrincipal principal) {
+        return leaderboardService.getPointsLeaderboard(principal.getUser());
     }
 }

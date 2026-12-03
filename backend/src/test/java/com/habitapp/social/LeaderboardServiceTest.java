@@ -3,6 +3,7 @@ package com.habitapp.social;
 import com.habitapp.auth.User;
 import com.habitapp.friend.Friendship;
 import com.habitapp.friend.FriendshipRepository;
+import com.habitapp.scan.ScanLogRepository;
 import com.habitapp.habit.Habit;
 import com.habitapp.habit.HabitCategory;
 import com.habitapp.habit.HabitRepository;
@@ -10,6 +11,8 @@ import com.habitapp.habit.HabitTemplate;
 import com.habitapp.habit.TimeOfDay;
 import com.habitapp.scan.ScanProgress;
 import com.habitapp.social.dto.LeaderboardEntryDto;
+import com.habitapp.social.dto.PointsLeaderboardEntryDto;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +38,8 @@ class LeaderboardServiceTest {
 
     @Mock
     private HabitRepository habitRepository;
+    @Mock
+    private ScanLogRepository scanLogRepository;
 
     @Mock
     private ScanProgress scanProgress;
@@ -47,13 +52,13 @@ class LeaderboardServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new LeaderboardService(friendshipRepository, scanProgress, habitRepository);
+        service = new LeaderboardService(friendshipRepository, scanProgress, habitRepository, scanLogRepository);
         me = user(1L, "Test");
         ewa = user(2L, "Ewa");
         jan = user(3L, "Jan");
         stranger = user(4L, "Obcy");
 
-        when(scanProgress.parseZone(null)).thenReturn(ZONE);
+        lenient().when(scanProgress.parseZone(null)).thenReturn(ZONE);
         lenient().when(habitRepository.findByUserIdOrderByCreatedAtDesc(anyLong())).thenReturn(List.of());
     }
 
@@ -102,6 +107,42 @@ class LeaderboardServiceTest {
         assertThat(result.get(0).me()).isTrue();
     }
 
+    @Test
+    void getPointsLeaderboard_sumujePunktyIOsobaBezSkanowMaZero() {
+        when(friendshipRepository.findAllInvolving(1L)).thenReturn(List.of(
+                accepted(me, ewa),
+                accepted(jan, me)));
+        when(scanLogRepository.sumPoints(List.of(1L, 2L, 3L))).thenReturn(List.of(
+                points(1L, 30L),
+                points(2L, 120L)));
+
+        List<PointsLeaderboardEntryDto> result = service.getPointsLeaderboard(me);
+
+        assertThat(result).extracting(PointsLeaderboardEntryDto::displayName)
+                .containsExactly("Ewa", "Test", "Jan");
+        assertThat(result).extracting(PointsLeaderboardEntryDto::points)
+                .containsExactly(120L, 30L, 0L);
+        assertThat(result).extracting(PointsLeaderboardEntryDto::rank)
+                .containsExactly(1, 2, 3);
+        assertThat(result).extracting(PointsLeaderboardEntryDto::me)
+                .containsExactly(false, true, false);
+    }
+
+    @Test
+    void getPointsLeaderboard_liczyTylkoMnieIZaakceptowanychZnajomych() {
+        when(friendshipRepository.findAllInvolving(1L)).thenReturn(List.of(
+                accepted(ewa, me),
+                new Friendship(stranger, me)));
+        when(scanLogRepository.sumPoints(List.of(1L, 2L))).thenReturn(List.of());
+
+        List<PointsLeaderboardEntryDto> result = service.getPointsLeaderboard(me);
+
+        assertThat(result).extracting(PointsLeaderboardEntryDto::displayName)
+                .containsExactly("Ewa", "Test");
+        assertThat(result).extracting(PointsLeaderboardEntryDto::rank)
+                .containsExactly(1, 1);
+    }
+
     private static User user(Long id, String displayName) {
         User user = new User(displayName.toLowerCase() + "@example.com", "hash", displayName);
         ReflectionTestUtils.setField(user, "id", id);
@@ -118,5 +159,15 @@ class LeaderboardServiceTest {
         Friendship friendship = new Friendship(sender, addressee);
         friendship.accept();
         return friendship;
+    }
+
+    private static ScanLogRepository.UserPoints points(Long userId, long points) {
+        return new ScanLogRepository.UserPoints() {
+            @Override
+            public Long getUserId() { return userId; }
+
+            @Override
+            public Long getPoints() { return points; }
+        };
     }
 }
