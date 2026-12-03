@@ -59,7 +59,7 @@ Content-Type: application/json
 
 
 ### =========================================================================
-### CRUD dla nawyków — wklej token z odpowiedzi logowania (bez cudzysłowów) do @token
+### CRUD dla nawyków — token pobierany automatycznie: najpierw wyślij "Logowanie poprawnymi danymi" (# @name login)
 ### =========================================================================
 @token = {{login.response.body.token}}
 
@@ -272,7 +272,19 @@ GET http://localhost:8080/api/stats
 ### Potrzeba DWÓCH użytkowników: test@example.com (token z @name login wyżej)
 ### oraz ewa@example.com (rejestracja i logowanie poniżej).
 ### Uruchamiaj kolejno, od góry. Id relacji bierzemy z odpowiedzi na zaproszenie.
+### UWAGA: scenariusz zakłada, że Test i Ewa NIE mają jeszcze żadnej relacji. Jeśli mają, "invite" zwróci 409
+### bez friendshipId i wszystkie żądania z {{friendshipId}} dadzą 400 (literalny tekst w URL). Wtedy najpierw
+### sprawdź GET /api/friends, usuń relację (DELETE /api/friends/<id>) i dopiero zacznij od "invite".
 ### =========================================================================
+
+### Sprzątanie przed scenariuszem, krok 1: lista relacji Testa (jeśli pusta — pomiń krok 2)
+# @name cleanupList
+GET http://localhost:8080/api/friends
+Authorization: Bearer {{token}}
+
+### Sprzątanie, krok 2: usuwa PIERWSZĄ relację z listy powyżej (oczekiwane: 204). Powtarzaj krok 1 i 2, aż lista będzie pusta.
+DELETE http://localhost:8080/api/friends/{{cleanupList.response.body.$[0].friendshipId}}
+Authorization: Bearer {{token}}
 
 ### Rejestracja drugiego użytkownika — Ewa (oczekiwane: 201 Created; przy powtórce 409 — wtedy pomiń)
 POST http://localhost:8080/api/auth/register
@@ -349,6 +361,11 @@ Content-Type: application/json
 ### Lista Testa (oczekiwane: 200 OK, jeden wpis: Ewa, relation = INVITATION_SENT)
 GET http://localhost:8080/api/friends
 Authorization: Bearer {{token}}
+
+### Usunięcie relacji przez Testa (oczekiwane: 204 No Content)
+DELETE http://localhost:8080/api/friends/1
+Authorization: Bearer {{token}}
+
 
 ### Lista Ewy (oczekiwane: 200 OK, jeden wpis: Test User, relation = INVITATION_RECEIVED)
 GET http://localhost:8080/api/friends
@@ -460,3 +477,28 @@ Content-Type: application/json
 {
   "email": "ewa@example.com"
 }
+
+### =========================================================================
+### Ranking streaków — GET /api/leaderboard
+### Przygotowanie: Test i Ewa muszą być znajomymi (sekcja "Znajomi" wyżej,
+### status FRIEND), najlepiej z różnymi streakami (skany nawyków z celem = 1).
+### =========================================================================
+
+### Ranking Testa (oczekiwane: 200 OK; Test i Ewa, tylko jedna pozycja ma me = true)
+GET http://localhost:8080/api/leaderboard
+Authorization: Bearer {{token}}
+
+### Ranking Ewy (oczekiwane: 200 OK; te same osoby, me = true przy Ewie)
+GET http://localhost:8080/api/leaderboard
+Authorization: Bearer {{tokenEwa}}
+
+### Ranking ze strefą czasową (oczekiwane: 200 OK)
+GET http://localhost:8080/api/leaderboard?timeZone=Europe/Warsaw
+Authorization: Bearer {{token}}
+
+### Nieprawidłowa strefa czasowa (oczekiwane: 400 Bad Request)
+GET http://localhost:8080/api/leaderboard?timeZone=Mars/Olympus
+Authorization: Bearer {{token}}
+
+### Ranking bez tokenu (oczekiwane: 403)
+GET http://localhost:8080/api/leaderboard

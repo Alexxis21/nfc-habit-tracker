@@ -56,7 +56,6 @@ class ScanRulesTest {
 
     @Test
     void nextStreak_dzienPozaHarmonogramemNiePrzerywaPassy() {
-        // pon, śr, pt; dzisiaj piątek 9.10 — czwartek nie jest zaplanowany, liczy się środa 7.10
         LocalDate today = LocalDate.of(2026, 10, 9);
         LocalDate wednesday = LocalDate.of(2026, 10, 7);
 
@@ -67,13 +66,52 @@ class ScanRulesTest {
 
     @Test
     void nextStreak_nawykRazWTygodniu_sprawdzaPoprzedniTydzien() {
-        // tylko poniedziałki; dzisiaj poniedziałek 12.10, poprzedni zaplanowany dzień to 5.10
         LocalDate today = LocalDate.of(2026, 10, 12);
         LocalDate lastMonday = LocalDate.of(2026, 10, 5);
 
         int result = ScanRules.nextStreak(2, today, List.of(1), day -> day.equals(lastMonday));
 
         assertThat(result).isEqualTo(3);
+    }
+
+        @Test
+    void nextStreak_jedenDzienPrzerwy_streakTrwa() {
+        LocalDate today = LocalDate.of(2026, 10, 7);
+        LocalDate twoDaysAgo = LocalDate.of(2026, 10, 5);
+
+        int result = ScanRules.nextStreak(4, today, EVERY_DAY, day -> day.equals(twoDaysAgo));
+
+        assertThat(result).isEqualTo(5);
+    }
+
+    @Test
+    void nextStreak_dwaDniPrzerwy_resetujeDoJeden() {
+        LocalDate today = LocalDate.of(2026, 10, 7);
+        LocalDate threeDaysAgo = LocalDate.of(2026, 10, 4);
+
+        int result = ScanRules.nextStreak(4, today, EVERY_DAY, day -> day.equals(threeDaysAgo));
+
+        assertThat(result).isEqualTo(1);
+    }
+
+    @Test
+    void nextStreak_pominietyZaplanowanyDzien_streakTrwa() {
+        LocalDate today = LocalDate.of(2026, 10, 9);
+        LocalDate monday = LocalDate.of(2026, 10, 5);
+
+        int result = ScanRules.nextStreak(4, today, List.of(1, 3, 5), day -> day.equals(monday));
+
+        assertThat(result).isEqualTo(5);
+    }
+
+    @Test
+    void activeStreak_jedenDzienPrzerwy_streakTrwa() {
+        LocalDate today = LocalDate.of(2026, 11, 26);
+        LocalDate twoDaysAgo = LocalDate.of(2026, 11, 24);
+
+        int result = ScanRules.activeStreak(5, today, EVERY_DAY, day -> day.equals(twoDaysAgo));
+
+        assertThat(result).isEqualTo(5);
     }
 
     @Test

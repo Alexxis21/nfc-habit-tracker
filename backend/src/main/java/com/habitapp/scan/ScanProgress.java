@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.DateTimeException;
+import com.habitapp.habit.Habit;
 
 
 @Component 
@@ -40,6 +41,12 @@ public class ScanProgress {
         Instant from = day.atStartOfDay(zone).toInstant();
         Instant to = day.plusDays(1).atStartOfDay(zone).toInstant();
         return scanLogRepository.countByHabitIdAndStatusAndScannedAtGreaterThanEqualAndScannedAtLessThan(habitId, ScanStatus.SUCCESS, from, to);
+    }
+
+    public int activeStreak(Habit habit, ZoneId zone){
+        LocalDate today = clock.instant().atZone(zone).toLocalDate();
+        int target = habit.getDailyTargetCount();
+        return ScanRules.activeStreak(habit.getCurrentStreak(), today, habit.getScheduledDays(), day -> countSuccessfulScans(habit.getId(), day, zone) >= target);
     }
 
 }

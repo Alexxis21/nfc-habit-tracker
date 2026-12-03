@@ -76,7 +76,7 @@ public class StatsService {
                 habit.getDailyTargetCount(),
                 habit.getScheduledDays(),
                 habit.getCreatedAt().atZone(zone).toLocalDate(),
-                habit.getCurrentStreak()
+                scanProgress.activeStreak(habit, zone)
         );
     }
 }

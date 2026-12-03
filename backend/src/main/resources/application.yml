@@ -25,6 +25,6 @@ server:
 app:
   jwt:
     secret: "zmien-mnie-na-dlugi-losowy-sekret-min-32-znaki-produkcyjnie-z-env"
-    expiration-ms: 86400000 # 24h
+    expiration-ms: 604800000 # 7d
   nfc:
     scan-url: "habitapp://scan"

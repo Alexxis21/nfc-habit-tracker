@@ -9,13 +9,15 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { Habit } from '../types/habit';
 import { theme } from '../theme';
+import { LeaderboardScreen } from '../screens/LeaderboardScreen';
 
-type Tab = 'home' | 'stats' | 'profile' | 'settings';
+type Tab = 'home' | 'stats' | 'profile' | 'settings' | 'leaderboard';
 type Overlay = 'none' | 'form' | 'edit' | 'detail';
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'home', label: 'Home', icon: '🏠' },
   { key: 'stats', label: 'Stats', icon: '📊' },
+  { key: 'leaderboard', label: 'Ranking', icon: '🏆' },
   { key: 'profile', label: 'Profile', icon: '👤' },
   { key: 'settings', label: 'Settings', icon: '⚙️' },
 ];
@@ -64,6 +66,8 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
         return <ProfileScreen onLogout={onLogout} />;
       case 'settings':
         return <SettingsScreen />;
+      case 'leaderboard':
+        return <LeaderboardScreen />;
       case 'home':
       default:
         return (
@@ -154,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     borderRadius: theme.borderRadius.lg,
   },
   tabItemActive: {

@@ -72,7 +72,8 @@ public class ScanService {
             habitRepository.save(habit);
         }
 
-        int points = ScanRules.pointsForScan(habit.getCurrentStreak(), countAfter, target);
+        int streak = countAfter >= target ? habit.getCurrentStreak() : scanProgress.activeStreak(habit, zone);
+        int points = ScanRules.pointsForScan(streak, countAfter, target);
         scanLogRepository.save(new ScanLog(habit, tag, user, now, ScanStatus.SUCCESS, points));
 
         return new ScanResponseDto(
@@ -81,7 +82,7 @@ public class ScanService {
                 countAfter,
                 target,
                 countAfter >= target,
-                habit.getCurrentStreak(),
+                streak,
                 points
         );
     }

@@ -125,7 +125,7 @@ public class HabitService {
                 habit.getTimeOfDay().name(),
                 habit.getTargetDaysPerWeek(),
                 habit.getScheduledDays(),
-                habit.getCurrentStreak(),
+                scanProgress.activeStreak(habit, zone),
                 habit.getRemindersEnabled(),
                 habit.getCreatedAt(),
                 nfcTagId,

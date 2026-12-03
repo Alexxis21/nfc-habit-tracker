@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -86,6 +87,15 @@ class ScanServiceTest {
         tag.getHabit().setCurrentStreak(5);
         when(nfcTagRepository.findByTagId(TAG_ID)).thenReturn(Optional.of(tag));
 
+        when(scanLogRepository.countByHabitIdAndStatusAndScannedAtGreaterThanEqualAndScannedAtLessThan(
+                eq(10L), eq(ScanStatus.SUCCESS), any(Instant.class), any(Instant.class)))
+                .thenReturn(0L);
+
+        when(scanLogRepository.countByHabitIdAndStatusAndScannedAtGreaterThanEqualAndScannedAtLessThan(
+        eq(10L), eq(ScanStatus.SUCCESS),
+        eq(Instant.parse("2026-10-05T22:00:00Z")), eq(Instant.parse("2026-10-06T22:00:00Z"))))
+        .thenReturn(3L);
+
         ScanResponseDto response = serviceAt(NOW).scan(user, TAG_ID, null);
 
         assertThat(response.todayCount()).isEqualTo(1);
@@ -144,7 +154,7 @@ class ScanServiceTest {
 
         serviceAt(justAfterMidnightInWarsaw).scan(user, TAG_ID, "Europe/Warsaw");
 
-        verify(scanLogRepository).countByHabitIdAndStatusAndScannedAtGreaterThanEqualAndScannedAtLessThan(
+        verify(scanLogRepository, atLeastOnce()).countByHabitIdAndStatusAndScannedAtGreaterThanEqualAndScannedAtLessThan(
                 10L,
                 ScanStatus.SUCCESS,
                 Instant.parse("2026-10-07T22:00:00Z"),
@@ -158,6 +168,19 @@ class ScanServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verify(scanLogRepository, never()).save(any());
+    }
+
+    @Test
+    void scan_przedCelemPoPrzerwie_streakJestZerowyIPunktyBezPremii() {
+        NfcTag tag = tagFor(user, 3);
+        tag.getHabit().setCurrentStreak(5);
+        when(nfcTagRepository.findByTagId(TAG_ID)).thenReturn(Optional.of(tag));
+
+        ScanResponseDto response = serviceAt(NOW).scan(user, TAG_ID, null);
+
+        assertThat(response.currentStreak()).isZero();
+        assertThat(response.pointsAwarded()).isEqualTo(10);
+        verify(habitRepository, never()).save(any());
     }
 
     private ScanService serviceAt(Instant instant) {
