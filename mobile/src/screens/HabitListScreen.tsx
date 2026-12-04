@@ -10,6 +10,7 @@ import { CircularProgress } from '../components/ui/CircularProgress';
 import { scanTag } from '../api/scan';
 import { getStats } from '../api/stats';
 import { Bar, toDailyBars } from '../utils/statsView';
+import { syncReminders } from '../notifications/reminders';
 
 interface HabitListScreenProps {
   onSelectHabit: (habit: Habit) => void;
@@ -34,7 +35,9 @@ export const HabitListScreen: React.FC<HabitListScreenProps> = ({ onSelectHabit,
     setError(null);
     try {
       const [dtos, stats] = await Promise.all([getHabits(), getStats('7d')]);
-      setHabits(dtos.map(mapHabitDtoToHabit));
+      const loaded = dtos.map(mapHabitDtoToHabit);
+      setHabits(loaded);
+      syncReminders(loaded);
       setWeeklyBars(toDailyBars(stats.days));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not connect to the server');
@@ -58,7 +61,9 @@ export const HabitListScreen: React.FC<HabitListScreenProps> = ({ onSelectHabit,
 
     try {
       const result = await scanTag(habit.nfcTagId);
-      setHabits((prev) => prev.map((h) => (h.id === habitId ? applyScanResult(h, result) : h)));
+      const updated = habits.map((h) => (h.id === habitId ? applyScanResult(h, result) : h ));
+      setHabits(updated);
+      syncReminders(updated);
       getStats('7d').then((stats) => setWeeklyBars(toDailyBars(stats.days))).catch(() => {});
     } catch (err) {
       Alert.alert('Scan failed', err instanceof ApiError ? err.message : 'Could not connect to the server');

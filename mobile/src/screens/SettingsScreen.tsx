@@ -1,10 +1,13 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, ScrollView, Switch } from 'react-native';
+import { Alert, Linking, StyleSheet, Text, View, ScrollView, Switch } from 'react-native';
 import { useState } from 'react';
 import NfcManager, { NfcTech, Ndef } from 'react-native-nfc-manager';
 import { theme } from '../theme';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { areRemindersEnabled, setRemindersEnabled, syncReminders } from '../notifications/reminders';
+import { getHabits } from '../api/habits';
+import { mapHabitDtoToHabit } from '../types/habit';
 
 const TEST_URI = 'https://example.com/test';
 
@@ -39,6 +42,33 @@ export const SettingsScreen: React.FC = () => {
   useEffect(() => {
     NfcManager.start();
   }, []);
+  useEffect(() => {
+    areRemindersEnabled().then(setNotifications);
+  }, []);
+
+  const handleRemindersChange = async (value: boolean) => {
+    const enabled = await setRemindersEnabled(value);
+    setNotifications(enabled);
+
+    if (value && !enabled){
+      Alert.alert(
+        'Notifications are turned off',
+        'Allow notification for HabitApp in your phone settings to get habit reminders.',
+        [
+          {text: 'Cancel', style: 'cancel'},
+          {text: 'OpenSettings', onPress: () => Linking.openSettings()},
+        ]
+      );
+    }
+
+    if (enabled) {
+      try {
+        const habits = (await getHabits()).map(mapHabitDtoToHabit);
+        await syncReminders(habits);
+      } catch { 
+      }
+    }
+  };
 
   const handleWriteTest = async () => {
     setIsWriting(true);
@@ -87,7 +117,7 @@ export const SettingsScreen: React.FC = () => {
       </View>
 
       <Card style={styles.card}>
-        <SettingsRow icon="🔔" label="Reminder notifications" value={notifications} onChange={setNotifications} />
+        <SettingsRow icon="🔔" label="Reminder notifications" value={notifications} onChange={handleRemindersChange} />
         <SettingsRow icon="📡" label="Auto-open after NFC scan" value={nfcAutoOpen} onChange={setNfcAutoOpen} />
         <SettingsRow icon="🌙" label="Dark mode" value={darkMode} onChange={setDarkMode} />
       </Card>

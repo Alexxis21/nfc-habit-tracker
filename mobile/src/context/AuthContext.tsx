@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import * as SecureStore from 'expo-secure-store';
 import * as authApi from '../api/auth';
 import { clearToken, registerUnauthorizedHandler, setToken } from '../api/client';
+import { clearReminders } from '../notifications/reminders';
 
 const USER_KEY = 'auth_user';
 
@@ -57,6 +58,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [persistSession]);
 
   const logout = useCallback(async () => {
+    await clearReminders().catch(() => {});
     await clearToken();
     await SecureStore.deleteItemAsync(USER_KEY);
     setUser(null);
@@ -64,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     registerUnauthorizedHandler(() => {
+      clearReminders().catch(() => {});
       SecureStore.deleteItemAsync(USER_KEY);
       setUser(null);
     });
