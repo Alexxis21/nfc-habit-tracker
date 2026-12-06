@@ -14,6 +14,10 @@ export function getFriends(): Promise<FriendDto[]> {
   return apiRequest<FriendDto[]>('/friends');
 }
 
+export function countReceivedInvitations(friends: FriendDto[]): number {
+  return friends.filter((f) => f.relation === 'INVITATION_RECEIVED').length;
+}
+
 export function inviteFriend(email: string): Promise<FriendDto> {
   return apiRequest<FriendDto>('/friends/invite', {
     method: 'POST',

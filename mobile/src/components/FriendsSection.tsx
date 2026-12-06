@@ -17,7 +17,11 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const errorMessage = (err: unknown) =>
     err instanceof ApiError ? err.message : 'Could not connect to the server';
 
-export const FriendsSection: React.FC = () => {
+interface FriendsSectionProps {
+  onFriendsChanged?: (friends: FriendDto[]) => void;
+}
+
+export const FriendsSection: React.FC<FriendsSectionProps> = ({ onFriendsChanged }) => {
   const [friends, setFriends] = useState<FriendDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -25,13 +29,15 @@ export const FriendsSection: React.FC = () => {
   const loadFriends = useCallback(async () => {
     try {
         setError(null);
-        setFriends(await getFriends());
+        const loaded = await getFriends();
+        setFriends(loaded);
+        onFriendsChanged?.(loaded);
     } catch (err) {
         setError(err instanceof ApiError ? err.message : 'Could not connect to the server');
     } finally {
         setIsLoading(false);
     }
-  }, []);
+  }, [onFriendsChanged]);
 
   useEffect(() => {
     loadFriends();

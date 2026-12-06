@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, BackHandler, StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HabitListScreen } from '../screens/HabitListScreen';
 import { HabitFormScreen } from '../screens/HabitFormScreen';
@@ -10,6 +10,7 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { Habit } from '../types/habit';
 import { theme } from '../theme';
 import { LeaderboardScreen } from '../screens/LeaderboardScreen';
+import { FriendDto, countReceivedInvitations, getFriends } from '../api/friends';
 
 type Tab = 'home' | 'stats' | 'profile' | 'settings' | 'leaderboard';
 type Overlay = 'none' | 'form' | 'edit' | 'detail';
@@ -31,6 +32,27 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [overlay, setOverlay] = useState<Overlay>('none');
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
+
+  const [pendingInvites, setPendingInvites] = useState(0);
+
+  const updateInvites = useCallback((friends: FriendDto[]) => {
+    setPendingInvites(countReceivedInvitations(friends));
+  }, []);
+
+  const refreshInvites = useCallback(() => {
+    getFriends().then(updateInvites).catch(() => {});
+  }, [updateInvites]);
+
+  useEffect(() => {
+    refreshInvites();
+  }, [activeTab, refreshInvites]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshInvites();
+      });
+    return () => sub.remove();
+  }, [refreshInvites]);
 
   const handleSelectHabit = (habit: Habit) => {
     setSelectedHabit(habit);
@@ -63,7 +85,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
       case 'stats':
         return <StatsScreen />;
       case 'profile':
-        return <ProfileScreen onLogout={onLogout} />;
+        return <ProfileScreen onLogout={onLogout} onFriendsChanged={updateInvites} />;
       case 'settings':
         return <SettingsScreen />;
       case 'leaderboard':
@@ -125,7 +147,16 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
                 setActiveTab(tab.key);
               }}
             >
-              <Text style={styles.tabIcon}>{tab.icon}</Text>
+              <View>
+                <Text style={styles.tabIcon}>{tab.icon}</Text>
+                {tab.key === 'profile' && pendingInvites > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>
+                      {pendingInvites > 9 ? '9+' : pendingInvites}
+                    </Text>
+                  </View>
+                )}
+              </View>
               <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>{tab.label}</Text>
             </TouchableOpacity>
           );
@@ -166,6 +197,23 @@ const styles = StyleSheet.create({
   },
   tabIcon: {
     fontSize: 18,
+  },
+    badge: {
+    position: 'absolute',
+    top: -4,
+    right: -10,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
   },
   tabLabel: {
     fontSize: 10,

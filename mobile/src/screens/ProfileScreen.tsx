@@ -5,12 +5,14 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { FriendsSection } from '../components/FriendsSection';
+import { FriendDto } from '../api/friends';
 
 interface ProfileScreenProps {
   onLogout: () => void;
+  onFriendsChanged?: (friends: FriendDto[]) => void;
 }
 
-export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout, onFriendsChanged }) => {
   const { user } = useAuth();
   const displayName = user?.displayName ?? '';
   const avatarInitial = displayName.charAt(0).toUpperCase() || '?';
@@ -30,7 +32,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout }) => {
         <Text style={styles.email}>{user?.email}</Text>
       </Card>
 
-      <FriendsSection />
+      <FriendsSection onFriendsChanged={onFriendsChanged} />
 
 
       <Button
