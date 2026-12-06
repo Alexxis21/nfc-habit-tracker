@@ -14,7 +14,7 @@
         "NFCReaderUsageDescription": "Aplikacja używa NFC do zbliżeniowego odczytu i zapisu naklejek nawyków.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "android": {
       "package": "com.habitapp.mobile",
