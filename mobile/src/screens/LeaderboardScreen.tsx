@@ -4,10 +4,12 @@ import { theme } from '../theme';
 import { Card } from '../components/ui/Card';
 import { getLeaderboard, getPointsLeaderboard } from '../api/leaderboard';
 import { ApiError } from '../api/client';
+import { ChallengesSection } from '../components/ChallengesSection';
 
 const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
-type Mode = 'streak' | 'points';
+export type Mode = 'streak' | 'points' | 'challenges';
+type RankingMode = Exclude<Mode, 'challenges'>;
 
 interface LeaderboardRow {
   rank: number;
@@ -28,9 +30,20 @@ const MODE_TEXT: Record<Mode, { title: string; info: string; icon: string }> = {
     info: 'All points earned from every habit since you joined, compared with your friends.',
     icon: '⭐',
   },
+    challenges: {
+    title: 'Challenges',
+    info: 'Race your friends to the same goal on one habit. Everyone has their own progress.',
+    icon: '🎯',
+  },
 };
 
-function fetchRows(mode: Mode): Promise<LeaderboardRow[]> {
+const SEGMENTS: { mode: Mode; label: string }[] = [
+  { mode: 'streak', label: '🔥 Streak' },
+  { mode: 'points', label: '⭐ Points' },
+  { mode: 'challenges', label: '🎯 Challenges' },
+];
+
+function fetchRows(mode: RankingMode): Promise<LeaderboardRow[]> {
   if (mode === 'streak') {
     return getLeaderboard().then((data) =>
       data.map(({ streak, ...rest }) => ({ ...rest, value: streak }))
@@ -41,13 +54,23 @@ function fetchRows(mode: Mode): Promise<LeaderboardRow[]> {
   );
 }
 
-export const LeaderboardScreen: React.FC = () => {
-  const [mode, setMode] = useState<Mode>('streak');
+interface LeaderboardScreenProps {
+  mode: Mode;
+  onModeChange: (mode: Mode) => void;
+  onCreateChallenge: () => void;
+}
+
+export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onModeChange, onCreateChallenge }) => {
   const [entries, setEntries] = useState<LeaderboardRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (mode === 'challenges') {
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
     let cancelled = false;
     setIsLoading(true);
     setError(null);
@@ -79,31 +102,32 @@ export const LeaderboardScreen: React.FC = () => {
       <Text style={styles.title}>{text.title}</Text>
 
       <View style={styles.segmentContainer}>
-        <TouchableOpacity
-          style={[styles.segmentBtn, mode === 'streak' && styles.segmentBtnActive]}
-          onPress={() => setMode('streak')}
-        >
-          <Text style={[styles.segmentText, mode === 'streak' && styles.segmentTextActive]}>🔥 Streak</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.segmentBtn, mode === 'points' && styles.segmentBtnActive]}
-          onPress={() => setMode('points')}
-        >
-          <Text style={[styles.segmentText, mode === 'points' && styles.segmentTextActive]}>⭐ Points</Text>
-        </TouchableOpacity>
+        {SEGMENTS.map((s) => (
+          <TouchableOpacity
+            key={s.mode}
+            style={[styles.segmentBtn, mode === s.mode && styles.segmentBtnActive]}
+            onPress={() => onModeChange(s.mode)}
+          >
+            <Text style={[styles.segmentText, mode === s.mode && styles.segmentTextActive]}>{s.label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       <Text style={styles.info}>{text.info}</Text>
 
-      {isLoading && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
+      {mode === 'challenges' ? (
+        <ChallengesSection onCreate={onCreateChallenge} />
+      ) : (
+        <>
+        {isLoading && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
 
-      {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text style={styles.error}>{error}</Text>}
 
-      {!isLoading && !error && entries.length <= 1 && (
-        <Text style={styles.info}>Add friends in the Profile tab to compare your progress.</Text>
-      )}
+        {!isLoading && !error && entries.length <= 1 && (
+          <Text style={styles.info}>Add friends in the Profile tab to compare your progress.</Text>
+        )}
 
-      {entries.length > 0 && (
+        {entries.length > 0 && (
         <Card style={styles.card}>
           {entries.map((entry) => (
             <View key={entry.userId} style={[styles.row, entry.me && styles.rowMe]}>
@@ -119,6 +143,11 @@ export const LeaderboardScreen: React.FC = () => {
           ))}
         </Card>
       )}
+
+      </>
+      )}
+      
+      
     </ScrollView>
   );
 };
@@ -138,7 +167,7 @@ const styles = StyleSheet.create({
     padding: 4,
     alignSelf: 'flex-start',
   },
-  segmentBtn: { paddingVertical: 8, paddingHorizontal: 20, borderRadius: theme.borderRadius.full },
+  segmentBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: theme.borderRadius.full },
   segmentBtnActive: { backgroundColor: theme.colors.surface, ...theme.shadows.card },
   segmentText: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
   segmentTextActive: { color: theme.colors.primaryDark, fontWeight: '700' },

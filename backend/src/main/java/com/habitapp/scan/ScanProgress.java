@@ -11,7 +11,7 @@ import com.habitapp.habit.Habit;
 
 @Component 
 public class ScanProgress {
-    private static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Warsaw");
+    public static final ZoneId DEFAULT_ZONE = ZoneId.of("Europe/Warsaw");
 
     private final ScanLogRepository scanLogRepository;
     private final Clock clock;

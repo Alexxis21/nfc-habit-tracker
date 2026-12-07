@@ -56,6 +56,25 @@ public interface ScanLogRepository extends JpaRepository<ScanLog, Long> {
         """)
     List<UserPoints> sumPoints(
         @Param("userIds") List<Long> userIds);
-    
+
+    interface UserScanCount{ Long getUserId(); Long getScans(); }
+
+    @Query("""
+        SELECT s.user.id AS userId, COUNT(s) AS scans
+        FROM ScanLog s
+        WHERE s.user.id IN :userIds
+            AND s.habit.template.id = :templateId
+            AND s.status = com.habitapp.scan.ScanStatus.SUCCESS
+            AND s.pointsAwarded > 0
+            AND s.scannedAt >= :from
+            AND s.scannedAt < :to
+        GROUP BY s.user.id
+        """)
+    List<UserScanCount> countChallengeScans(
+        @Param("userIds") List<Long> userIds,
+        @Param("templateId") Long templateId,
+        @Param ("from") Instant from,
+        @Param ("to") Instant to);
+
             
 }

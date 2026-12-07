@@ -9,11 +9,12 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { Habit } from '../types/habit';
 import { theme } from '../theme';
-import { LeaderboardScreen } from '../screens/LeaderboardScreen';
+import { LeaderboardScreen, Mode as RankingMode } from '../screens/LeaderboardScreen';
+import { ChallengeFormScreen } from '../screens/ChallengeFormScreen';
 import { FriendDto, countReceivedInvitations, getFriends } from '../api/friends';
 
 type Tab = 'home' | 'stats' | 'profile' | 'settings' | 'leaderboard';
-type Overlay = 'none' | 'form' | 'edit' | 'detail';
+type Overlay = 'none' | 'form' | 'edit' | 'detail' | 'challengeForm';
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'home', label: 'Home', icon: '🏠' },
@@ -34,6 +35,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
 
   const [pendingInvites, setPendingInvites] = useState(0);
+  const [rankingMode, setRankingMode] = useState<RankingMode>('streak');
 
   const updateInvites = useCallback((friends: FriendDto[]) => {
     setPendingInvites(countReceivedInvitations(friends));
@@ -89,7 +91,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
       case 'settings':
         return <SettingsScreen />;
       case 'leaderboard':
-        return <LeaderboardScreen />;
+        return <LeaderboardScreen mode={rankingMode} onModeChange={setRankingMode} onCreateChallenge={() => setOverlay('challengeForm')} />;
       case 'home':
       default:
         return (
@@ -102,6 +104,9 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
   };
 
   const renderScreen = () => {
+    if (overlay === 'challengeForm') {
+      return <ChallengeFormScreen onBack={closeOverlay} onCreated={closeOverlay} />;
+    }
     if (overlay === 'form') {
       return <HabitFormScreen onBack={closeOverlay} onSaveHabit={closeOverlay} />;
     }
