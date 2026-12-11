@@ -7,6 +7,7 @@ export interface Habit {
   scheduledDays: number[];
   remindersEnabled: boolean;
   title: string;
+  name?: string;
   category: string;
   categoryColor: string;
   streak: number;
@@ -35,6 +36,7 @@ export function mapHabitDtoToHabit(dto: HabitDto): Habit {
     scheduledDays: dto.scheduledDays,
     remindersEnabled: dto.remindersEnabled,
     title: dto.title,
+    name: dto.name || undefined,
     category: dto.category,
     categoryColor: dto.categoryColor,
     streak: dto.currentStreak,

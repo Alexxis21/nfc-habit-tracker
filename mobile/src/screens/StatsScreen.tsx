@@ -3,11 +3,12 @@ import { ActivityIndicator, StyleSheet, Text, View, ScrollView, TouchableOpacity
 import { theme } from '../theme';
 import { Card } from '../components/ui/Card';
 import { CircularProgress } from '../components/ui/CircularProgress';
-import { MonthlyStreakHeatmap } from '../components/MonthlyStreakHeatmap';
+import { MonthlyOverview } from '../components/MonthlyOverview';
 import { BestStreakBanner } from '../components/BestStreakBanner';
 import { getStats, StatsDto } from '../api/stats';
 import { ApiError } from '../api/client';
 import { maxBarCount, pickBestStreak, toDailyBars, toWeeklyBars, topConsistent } from '../utils/statsView';
+import { HabitIcon } from '../components/ui/HabitIcon';
 
 type Range = 'weekly' | 'monthly';
 
@@ -50,7 +51,7 @@ export const StatsScreen: React.FC = () => {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header */}
       <Text style={styles.subhead}>YOUR MOMENTUM</Text>
-      <Text style={styles.title}>Weekly Overview</Text>
+      <Text style={styles.title}>Habits Overview</Text>
 
       {/* Weekly / Monthly Toggle */}
       <View style={styles.segmentContainer}>
@@ -133,9 +134,10 @@ export const StatsScreen: React.FC = () => {
             <Text style={styles.cardTitle}>Most Consistent</Text>
             {mostConsistent.map((h) => (
               <View key={h.habitId} style={styles.consistentRow}>
-                <Text style={styles.consistentName} numberOfLines={1}>
-                  {h.icon} {h.title}
-                </Text>
+                <View style={styles.consistentNameRow}>
+                  <HabitIcon emoji={h.icon} size={16} />
+                  <Text style={styles.consistentName} numberOfLines={1}>{h.title}</Text>
+                </View>
                 <View style={styles.consistentBarBg}>
                   <View
                     style={[styles.consistentBarFill, { width: `${h.completionPercentage}%`, backgroundColor: h.categoryColor }]}
@@ -146,8 +148,7 @@ export const StatsScreen: React.FC = () => {
             ))}
           </Card>
 
-          {/* Streak Trends Heatmap (na razie mock) */}
-          <MonthlyStreakHeatmap title="Streak Trends" monthYearLabel="August 2026" />
+          {range === 'monthly' && <MonthlyOverview />}
         </>
       )}
     </ScrollView>
@@ -295,6 +296,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: theme.colors.onSurface,
     fontFamily: theme.fonts.label,
+  },
+  consistentNameRow: {
+    width: 130,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   consistentBarBg: {
     flex: 1,

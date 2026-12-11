@@ -5,6 +5,9 @@ import { Button } from '../components/ui/Button';
 import { scanTag, ScanResponse } from '../api/scan';
 import { ApiError, UnauthorizedError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import CircleCheck from 'lucide-react-native/icons/check-circle-2';
+import PartyPopper from 'lucide-react-native/icons/party-popper';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 
 interface ScanScreenProps {
   tagId?: string;
@@ -82,7 +85,7 @@ export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRe
 
       {state.status === 'success' && (
         <>
-          <Text style={styles.icon}>{state.result.completedToday ? '🎉' : '✅'}</Text>
+          <Text style={styles.icon}>{state.result.completedToday ? <PartyPopper size={56} color={theme.colors.primary} /> : <CircleCheck size={56} color={theme.colors.primary} />}</Text>
           <Text style={styles.title}>Scan registered</Text>
           <Text style={styles.line}>
             Today: {state.result.todayCount}/{state.result.dailyTargetCount}
@@ -99,7 +102,7 @@ export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRe
 
       {state.status === 'error' && (
         <>
-          <Text style={styles.icon}>⚠️</Text>
+          <Text style={styles.icon}><TriangleAlert size={56} color={theme.colors.error} /></Text>
           <Text style={styles.title}>Scan failed</Text>
           <Text style={styles.error}>{state.message}</Text>
         </>

@@ -13,6 +13,10 @@ import { assignAndWriteTag } from '../nfc/pairTag';
 import { writeFailureMessage, writeNdefUrl } from '../nfc/writeNdefUrl';
 import { formatScanTime } from '../utils/formatScanTime';
 import { deleteHabit } from '../api/habits';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Flame from 'lucide-react-native/icons/flame';
+import Nfc from 'lucide-react-native/icons/nfc';
+import Tag from 'lucide-react-native/icons/tag';
 
 interface HabitDetailScreenProps {
   habit: Habit;
@@ -22,19 +26,19 @@ interface HabitDetailScreenProps {
 
 const MILESTONE_THRESHOLDS = [7, 14, 30, 60, 100];
 
-const getMilestoneTier = (streak: number) => {
-  if (streak >= 30) return { icon: '👑', label: 'Streak Legend' };
-  if (streak >= 14) return { icon: '🏆', label: 'Master Practitioner' };
-  if (streak >= 7) return { icon: '🥈', label: 'Persistent Practitioner' };
-  return { icon: '🥉', label: 'Beginner' };
-};
+// const getMilestoneTier = (streak: number) => {
+//   if (streak >= 30) return { icon: '👑', label: 'Streak Legend' };
+//   if (streak >= 14) return { icon: '🏆', label: 'Master Practitioner' };
+//   if (streak >= 7) return { icon: '🥈', label: 'Persistent Practitioner' };
+//   return { icon: '🥉', label: 'Beginner' };
+// };
 
 export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: initialHabit, onBack, onEdit }) => {
   const [habit, setHabit] = useState<Habit>(initialHabit);
   const nextThreshold = MILESTONE_THRESHOLDS.find((t) => t > habit.streak) ?? MILESTONE_THRESHOLDS[MILESTONE_THRESHOLDS.length - 1];
   const daysUntilNext = Math.max(0, nextThreshold - habit.streak);
   const milestonePercent = Math.min(100, (habit.streak / nextThreshold) * 100);
-  const tier = getMilestoneTier(habit.streak);
+  // const tier = getMilestoneTier(habit.streak);
   const isLinked = !!habit.nfcTagId;
 
   const errorMessage = (err: unknown) =>
@@ -46,7 +50,7 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
       const result = await scanTag(habit.nfcTagId);
       setHabit(applyScanResult(habit, result));
       const pointsText = result.pointsAwarded > 0 ? `+${result.pointsAwarded} pts` : 'no points (goal reached)';
-      Alert.alert('✅ NFC scan successful!', `${pointsText} • streak: ${result.currentStreak} days`);
+      Alert.alert('NFC scan successful', `${pointsText} • streak: ${result.currentStreak} days`);
     } catch (err) {
       Alert.alert('Scan failed', errorMessage(err));
     }
@@ -57,7 +61,7 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
         const outcome = await assignAndWriteTag(habit.id);
         setHabit({ ...habit, nfcTagId: outcome.tag.tagId, nfcTagUrl: outcome.tag.ndefUrl });
         if (outcome.status === 'written') {
-          Alert.alert('✅ Sticker ready', 'The address was written to the sticker. Hold your phone near it to log the habit.');
+          Alert.alert('Sticker ready', 'The address was written to the sticker. Hold your phone near it to log the habit.');
         } else {
           Alert.alert(
             'Sticker assigned but not written',
@@ -107,22 +111,27 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
       {/* Header Row */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={onBack} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={styles.backArrow}>←</Text>
+          <ArrowLeft size={22} color={theme.colors.primaryDark} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {habit.title}
         </Text>
-        <Badge label={`⚡ ${habit.streak} Day Streak`} backgroundColor={theme.colors.secondaryContainer} color={theme.colors.primaryDark} />
+        <Badge icon={Flame} label={`${habit.streak} Day Streak`} backgroundColor={theme.colors.secondaryContainer} color={theme.colors.primaryDark} />
       </View>
 
       {/* Consistency Map */}
-      <ConsistencyMap />
+      <ConsistencyMap
+        habitId={habit.id}
+        dailyTarget={habit.dailyTargetCount}
+        scheduledDays={habit.scheduledDays}
+        refreshKey={habit.todayCount}
+      />
 
       {/* Milestone Card */}
       <Card style={styles.milestoneCard}>
         <Text style={styles.sectionTitle}>Milestone</Text>
         <Text style={styles.milestoneSub}>
-          {daysUntilNext} dni do odznaki {nextThreshold}-dniowej
+          {daysUntilNext} days until {nextThreshold}-day milestone
         </Text>
 
         <View style={styles.ringWrapper}>
@@ -135,22 +144,22 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
           />
         </View>
 
-        <Badge
+        {/* <Badge
           label={tier.label}
           icon={tier.icon}
           backgroundColor={theme.colors.surfaceContainer}
           color={theme.colors.onSurface}
           style={styles.tierBadge}
-        />
+        /> */}
       </Card>
 
       {isLinked ? (
         <>
           {/* NFC Mapping Card */}
           <Card style={styles.nfcCard}>
-            <Text style={styles.sectionTitle}>🏷️ Linked NFC Tag</Text>
+            <Text style={styles.sectionTitle}><Tag size={16} color={theme.colors.onSurface} /> Linked NFC Tag</Text>
             <View style={styles.nfcDetailRow}>
-              <Text style={styles.nfcLabel}>NDEF identifier:</Text>
+              {/* <Text style={styles.nfcLabel}>NDEF identifier:</Text> */}
               <Text style={styles.nfcVal}>{habit.nfcTagId}</Text>
             </View>
             <View style={styles.nfcDetailRow}>
@@ -158,7 +167,7 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
               <Text style={styles.nfcVal}>{habit.lastScannedAt ? formatScanTime(habit.lastScannedAt) : 'No scans'}</Text>
             </View>
 
-            <Button title="Test Scan of This Tag" onPress={handleScan} icon="📡" style={{ marginTop: 14 }} />
+            <Button title="Test Scan of This Tag" onPress={handleScan} icon={Nfc} style={{ marginTop: 14 }} />
             <Button
               title="Rewrite on sticker"
               onPress={handleRewriteTag}
@@ -203,7 +212,7 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
             </View>
           </View>
 
-          <Button title="Link sticker" onPress={handleLinkTag} icon="📡" variant="outline" style={{ marginTop: 18 }} />
+          <Button title="Link sticker" onPress={handleLinkTag} icon={Nfc} variant="outline" style={{ marginTop: 18 }} />
         </Card>
       )}
 
@@ -230,16 +239,16 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
           </Text>
         </View>
 
-        <View style={styles.tableRow}>
+        {/* <View style={styles.tableRow}>
           <Text style={styles.tableLabel}>Reminders</Text>
-          <Text style={styles.reminderActiveText}>Enabled 🔔</Text>
-        </View>
+          <Text style={styles.reminderActiveText}>Enabled</Text>
+        </View> */}
 
         <View style={[styles.tableRow, { borderBottomWidth: 0 }]}>
-          <Text style={styles.tableLabel}>Linked Tag</Text>
+          {/* <Text style={styles.tableLabel}>Linked Tag</Text>
           <Text style={[styles.tableValueBold, !habit.nfcTagId && styles.italicText]}>
             {habit.nfcTagId ? habit.nfcTagId : 'None linked'}
-          </Text>
+          </Text> */}
         </View>
       </Card>
       <Button title="Edit habit" onPress={onEdit} variant="outline" style={{ marginTop: 24 }} />

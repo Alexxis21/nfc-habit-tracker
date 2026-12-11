@@ -5,6 +5,8 @@ import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
 
 interface LoginScreenProps {
   onLoginSuccess: () => void;
@@ -49,7 +51,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onNavi
             onChangeText={setEmail}
             autoCapitalize="none"
             keyboardType="email-address"
-            icon="✉️"
+            icon={Mail}
           />
           <Input
             label="Password"
@@ -57,7 +59,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, onNavi
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            icon="🔒"
+            icon={Lock}
           />
         </View>
 

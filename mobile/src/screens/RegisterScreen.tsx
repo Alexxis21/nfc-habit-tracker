@@ -5,6 +5,9 @@ import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../api/client';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
+import User from 'lucide-react-native/icons/user';
 
 interface RegisterScreenProps {
   onRegisterSuccess: () => void;
@@ -54,7 +57,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSucces
             placeholder="Aleksandra"
             value={displayName}
             onChangeText={setDisplayName}
-            icon="👤"
+            icon={User}
           />
           <Input
             label="E-mail"
@@ -63,7 +66,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSucces
             onChangeText={setEmail}
             autoCapitalize="none"
             keyboardType="email-address"
-            icon="✉️"
+            icon={Mail}
           />
           <Input
             label="Password"
@@ -71,7 +74,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSucces
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            icon="🔒"
+            icon={Lock}
           />
           <Input
             label="Repeat password"
@@ -79,7 +82,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSucces
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
-            icon="🔒"
+            icon={Lock}
           />
         </View>
 

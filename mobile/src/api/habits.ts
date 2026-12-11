@@ -5,6 +5,7 @@ export interface HabitDto {
   id: number;
   templateId: number;
   title: string;
+  name: string | null;
   icon: string;
   category: string;
   categoryColor: string;
@@ -35,6 +36,7 @@ export interface HabitTemplateDto {
 
 export interface CreateHabitPayload {
   templateId: number;
+  name: string | null;
   dailyTargetCount: number;
   timeOfDay: string;
   targetDaysPerWeek: number;

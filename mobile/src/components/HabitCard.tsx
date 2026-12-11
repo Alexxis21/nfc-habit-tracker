@@ -4,6 +4,10 @@ import { Habit } from '../types/habit';
 import { theme } from '../theme';
 import { Card } from './ui/Card';
 import { getProgressRatio, getDailyStatusLabel } from '../utils/habitProgress';
+import { HabitIcon } from './ui/HabitIcon';
+import Flame from 'lucide-react-native/icons/flame';
+import Check from 'lucide-react-native/icons/check';
+import Square from 'lucide-react-native/icons/square';
 
 interface HabitCardProps {
   habit: Habit;
@@ -19,14 +23,14 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
       <Card style={styles.cardContainer}>
         <View style={styles.row}>
           <View style={styles.iconCircle}>
-            <Text style={styles.iconText}>{habit.icon}</Text>
+            <HabitIcon emoji={habit.icon} />
           </View>
 
           <View style={styles.infoContainer}>
             <Text style={styles.title} numberOfLines={1}>
               {habit.title}
             </Text>
-            <Text style={styles.streakText}>🔥 {habit.streak} Day Streak</Text>
+            <Text style={styles.streakText}><Flame size={14} color={theme.colors.primary} /> {habit.streak} Day Streak</Text>
           </View>
 
           <TouchableOpacity
@@ -34,7 +38,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
             onPress={() => onToggleComplete(habit.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={styles.linkIcon}>{habit.completedToday ? '✓' : '⧉'}</Text>
+            <Text style={styles.linkIcon}>{habit.completedToday ? <Check size={14} color={theme.colors.primary} /> : <Square size={14} color={theme.colors.primary} />}</Text>
           </TouchableOpacity>
         </View>
 

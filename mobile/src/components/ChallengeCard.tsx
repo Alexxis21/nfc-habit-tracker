@@ -5,8 +5,7 @@ import { Card } from './ui/Card';
 import { Button } from './ui/Button';
 import { ChallengeDetailsDto } from '../api/challenges';
 import { challengeTimeLabel, formatShortDate } from '../utils/challengeDates';
-
-const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
+import { HabitIcon } from './ui/HabitIcon';
 
 interface ChallengeCardProps {
   details: ChallengeDetailsDto;
@@ -26,7 +25,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({ details, busy = fa
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.icon}>{challenge.templateIcon}</Text>
+        <View style={styles.icon}><HabitIcon emoji={challenge.templateIcon} size={20} /></View>
         <View style={styles.headerText}>
           <Text style={styles.title} numberOfLines={1}>{challenge.title}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
@@ -37,13 +36,13 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({ details, busy = fa
         const progress = Math.min(s.scans / challenge.targetValue, 1);
         return (
           <View key={s.userId} style={[styles.row, s.me && styles.rowMe]}>
-            <Text style={styles.rank}>{MEDALS[s.rank] ?? s.rank}</Text>
+            <Text style={styles.rank}>{ s.rank}</Text>
             <View style={styles.middle}>
               <View style={styles.nameLine}>
                 <Text style={styles.name} numberOfLines={1}>
                   {s.displayName}{s.me ? ' (you)' : ''}
                 </Text>
-                {s.completed && <Text style={styles.done}>✓ done</Text>}
+                {s.completed && <Text style={styles.done}>done</Text>}
               </View>
               <View style={styles.barTrack}>
                 <View style={[styles.barFill, { width: `${Math.round(progress * 100)}%` }]} />
@@ -71,7 +70,7 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({ details, busy = fa
 const styles = StyleSheet.create({
   card: { marginTop: 12, paddingVertical: 14 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  icon: { fontSize: 26 },
+  icon: {},
   headerText: { flex: 1 },
   title: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline },
   subtitle: { fontSize: 12, color: theme.colors.onSurfaceVariant, marginTop: 2, fontFamily: theme.fonts.body },

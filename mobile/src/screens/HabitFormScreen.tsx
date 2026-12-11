@@ -7,6 +7,13 @@ import { getHabitTemplates, createHabit, updateHabit, HabitTemplateDto } from '.
 import { Habit, TIME_OF_DAY_LABELS } from '../types/habit';
 import { ApiError } from '../api/client';
 import { assignAndWriteTag } from '../nfc/pairTag';
+import { TemplateDropdown } from '../components/TemplateDropdown';
+import { Input } from '../components/ui/Input';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Sunrise from 'lucide-react-native/icons/sunrise';
+import Sun from 'lucide-react-native/icons/sun';
+import Moon from 'lucide-react-native/icons/moon';
+import Nfc from 'lucide-react-native/icons/nfc';
 
 interface HabitFormScreenProps {
   habit? : Habit;
@@ -15,9 +22,9 @@ interface HabitFormScreenProps {
 }
 
 const TIME_OF_DAY_OPTIONS = [
-  { key: 'Morning', label: 'Morning', icon: '☀️', backendValue: 'MORNING' },
-  { key: 'Afternoon', label: 'Afternoon', icon: '🌤️', backendValue: 'AFTERNOON' },
-  { key: 'Evening', label: 'Evening', icon: '🌙', backendValue: 'EVENING' },
+  { key: 'Morning', label: 'Morning', icon: Sunrise, backendValue: 'MORNING' },
+  { key: 'Afternoon', label: 'Afternoon', icon: Sun, backendValue: 'AFTERNOON' },
+  { key: 'Evening', label: 'Evening', icon: Moon, backendValue: 'EVENING' },
 ] as const;
 
 // Konwencja ISO 8601: poniedziałek = 1, ..., niedziela = 7 — tak samo interpretuje to backend.
@@ -38,7 +45,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
     : ALL_DAYS;
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(habit?.templateId ?? null);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [name, setName] = useState(habit?.name ?? '');
 
   const [timeOfDay, setTimeOfDay] = useState<'Morning' | 'Afternoon' | 'Evening'>(
     habit && habit.timeOfDay !== 'All day' ? habit.timeOfDay : 'Afternoon'
@@ -87,7 +94,6 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
 
   const handleSelectTemplate = (template: HabitTemplateDto) => {
     setSelectedTemplateId(template.id);
-    setIsDropdownOpen(false);
     if (!habit){
       applyTemplateDefaults(template);
     }
@@ -99,7 +105,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
     Alert.alert('Added without a sticker', 'You can assign an NFC sticker later in the habit details.');
   };
 
-    const handleSubmit = async () => {
+  const handleSubmit = async () => {
     if (!selectedTemplate) return;
 
     setSubmitError(null);
@@ -108,6 +114,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
       const backendTimeOfDay = TIME_OF_DAY_OPTIONS.find((o) => o.key === timeOfDay)!.backendValue;
       const payload = {
         templateId: selectedTemplate.id,
+        name: name.trim() || null,
         dailyTargetCount: dailyTarget,
         timeOfDay: backendTimeOfDay,
         targetDaysPerWeek: selectedDays.length,
@@ -127,7 +134,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
         try {
           const outcome = await assignAndWriteTag(created.id);
           if (outcome.status === 'written') {
-            Alert.alert('✅ Sticker ready', 'The address was written to the sticker.');
+            Alert.alert('Sticker ready', 'The address was written to the sticker.');
           } else {
             Alert.alert(
               'Sticker assigned but not written',
@@ -171,7 +178,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={styles.backArrow}>←</Text>
+          <ArrowLeft size={22} color={theme.colors.primaryDark} />
         </TouchableOpacity>
         <Text style={styles.title}>{habit ? 'Edit Habit' : 'Add Habit'}</Text>
         <Text style={styles.menuIcon}>⋮</Text>
@@ -190,13 +197,13 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
             <Text style={styles.nfcCardSub}>You will assign the sticker right after saving the habit.</Text>
           </View>
           <View style={styles.nfcIconBox}>
-            <Text style={styles.nfcIconEmoji}>📶</Text>
+            <Text style={styles.nfcIconEmoji}> <Nfc size={26} color="#0F766E" /> </Text>
           </View>
         </View>
 
         {pairAfterSave ? (
           <View style={styles.pairedSuccessBox}>
-            <Text style={styles.pairedText}>✅ The sticker will be assigned after saving</Text>
+            <Text style={styles.pairedText}>The sticker will be assigned after saving</Text>
             <Button
               title="Cancel"
               onPress={() => setPairAfterSave(false)}
@@ -224,49 +231,19 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
 
       {/* Habit Name — predefined dropdown */}
       <Text style={styles.sectionLabel}>Habit name</Text>
-      <TouchableOpacity
-        style={styles.dropdownHeader}
-        onPress={() => setIsDropdownOpen(!isDropdownOpen)}
-        activeOpacity={0.8}
-        disabled={isEditing}
-      >
-        <View style={styles.dropdownLeft}>
-          <View style={styles.dropdownIconCircle}>
-            <Text style={styles.dropdownIconEmoji}>{selectedTemplate.icon}</Text>
-          </View>
-          <View style={styles.dropdownInfo}>
-            <Text style={styles.dropdownSelectedTitle}>{selectedTemplate.title}</Text>
-            <Text style={styles.dropdownSelectedSub}>
-              {selectedTemplate.category} • {TIME_OF_DAY_LABELS[selectedTemplate.defaultTimeOfDay]}
-            </Text>
-          </View>
-        </View>
-        <Text style={styles.dropdownArrow}>{isEditing ? '🔒' : isDropdownOpen ? '▲' : '▼'}</Text>
-      </TouchableOpacity>
-
-      {isDropdownOpen && !isEditing && (
-        <View style={styles.dropdownListContainer}>
-          {templates.map((item) => {
-            const isSelected = item.id === selectedTemplateId;
-            return (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.dropdownOptionItem, isSelected && styles.dropdownOptionActive]}
-                onPress={() => handleSelectTemplate(item)}
-              >
-                <Text style={styles.optionEmoji}>{item.icon}</Text>
-                <View style={styles.optionInfo}>
-                  <Text style={[styles.optionTitle, isSelected && styles.optionTitleActive]}>{item.title}</Text>
-                  <Text style={styles.optionSub}>
-                    {item.category} • {TIME_OF_DAY_LABELS[item.defaultTimeOfDay]}
-                  </Text>
-                </View>
-                {isSelected && <Text style={styles.checkMark}>✓</Text>}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      )}
+        <TemplateDropdown
+        templates={templates}
+        selectedId={selectedTemplate.id}
+        onSelect={handleSelectTemplate}
+        locked={isEditing}
+      />
+      <Input
+        label="Custom name (optional)"
+        value={name}
+        onChangeText={setName}
+        placeholder={`e.g. ${selectedTemplate.title} at work`}
+        maxLength={100}
+      />
 
             {/* Daily target */}
       <Text style={styles.sectionLabel}>Times per day</Text>
@@ -348,7 +325,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
               style={[styles.timeOfDayBox, isSelected && styles.timeOfDayBoxActive]}
               onPress={() => setTimeOfDay(option.key)}
             >
-              <Text style={styles.timeOfDayIcon}>{option.icon}</Text>
+              <option.icon size={20} color={isSelected ? '#FFFFFF' : theme.colors.onSurfaceVariant} />
               <Text style={[styles.timeOfDayLabel, isSelected && styles.whiteText]}>{option.label}</Text>
             </TouchableOpacity>
           );

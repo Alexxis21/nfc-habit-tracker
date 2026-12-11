@@ -10,6 +10,8 @@ public record HabitResponseDto(
         @Schema (description = "ID of the template the habit is based on")
         Long templateId,
         String title,
+        @Schema(description = "Custom name set by the user; null when the template title is used", nullable = true)
+        String name,
         String icon,
         String category,
         String categoryColor,

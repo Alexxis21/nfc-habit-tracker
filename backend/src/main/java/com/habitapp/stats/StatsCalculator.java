@@ -3,6 +3,7 @@ package com.habitapp.stats;
 import com.habitapp.stats.dto.CategoryStatsDto;
 import com.habitapp.stats.dto.DayStatsDto;
 import com.habitapp.stats.dto.HabitStatsDto;
+import com.habitapp.stats.dto.MonthDayStatsDto;
 import com.habitapp.stats.dto.StatsResponseDto;
 
 import java.time.LocalDate;
@@ -39,12 +40,7 @@ public final class StatsCalculator {
             List<HabitInfo> habits,
             List<DailyScans> scans
     ) {
-        Map<Long, Map<LocalDate, Long>> countsByHabit = new HashMap<>();
-        for (DailyScans scan : scans) {
-            countsByHabit
-                    .computeIfAbsent(scan.habitId(), id -> new HashMap<>())
-                    .merge(scan.day(), scan.count(), Long::sum);
-        }
+        Map<Long, Map<LocalDate, Long>> countsByHabit = groupByHabit(scans);
 
         List<DayStatsDto> days = new ArrayList<>();
         Map<Long, Long> scansByHabit = new HashMap<>();
@@ -96,6 +92,32 @@ public final class StatsCalculator {
                 range, totalScans, percent(completedTotal, scheduledTotal), days, categories, habitStats);
     }
 
+    public static List<MonthDayStatsDto> dailyCompletion(LocalDate from, LocalDate to, List<HabitInfo> habits, List<DailyScans> scans) {
+        Map<Long, Map<LocalDate, Long>> countsByHabit = groupByHabit(scans);
+        List<MonthDayStatsDto> days = new ArrayList<>();
+
+        for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
+            int scheduled = 0;
+            int completed = 0;
+            for (HabitInfo habit : habits) {
+                if (day.isBefore(habit.createdOn())) {
+                    continue;
+                }
+                if (!habit.scheduledDays().contains(day.getDayOfWeek().getValue())) {
+                    continue;
+                }
+                scheduled++;
+                long count = countsByHabit.getOrDefault(habit.id(), Map.of()).getOrDefault(day, 0L);
+                if (count >= habit.dailyTarget()) {
+                    completed++;
+                }
+            }
+            days.add(new MonthDayStatsDto(day, scheduled, completed));
+        }
+        return days;
+    }
+    
+
     private static int[] scheduledAndCompleted(
             HabitInfo habit, Map<LocalDate, Long> counts, LocalDate from, LocalDate to) {
         int scheduled = 0;
@@ -124,5 +146,15 @@ public final class StatsCalculator {
             return 0;
         }
         return (int) Math.round(100.0 * done / scheduled);
+    }
+
+    private static Map<Long, Map<LocalDate, Long>> groupByHabit(List<DailyScans> scans) {
+        Map<Long, Map<LocalDate, Long>> countsByHabit = new HashMap<>();
+        for (DailyScans scan : scans) {
+            countsByHabit
+                    .computeIfAbsent(scan.habitId(), id -> new HashMap<>())
+                    .merge(scan.day(), scan.count(), Long::sum);             
+        }
+        return countsByHabit;
     }
 }

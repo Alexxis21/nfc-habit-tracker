@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, TextInputProps } from 'react-native';
 import { theme } from '../../theme';
+import type { LucideIcon } from 'lucide-react-native';
 
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
-  icon?: string;
+  icon?: LucideIcon;
 }
 
-export const Input: React.FC<InputProps> = ({ label, error, icon, style, ...props }) => {
+export const Input: React.FC<InputProps> = ({ label, error, icon: Icon, style, ...props }) => {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -21,7 +22,11 @@ export const Input: React.FC<InputProps> = ({ label, error, icon, style, ...prop
           !!error && styles.errorWrapper,
         ]}
       >
-        {icon && <Text style={styles.icon}>{icon}</Text>}
+        {Icon && (
+          <View style={styles.icon}>
+            <Icon size={18} color={isFocused ? theme.colors.primary : theme.colors.outline} />
+          </View>
+        )}
         <TextInput
           style={[styles.input, style]}
           placeholderTextColor={theme.colors.outline}
@@ -66,7 +71,6 @@ const styles = StyleSheet.create({
   },
   icon: {
     marginRight: 10,
-    fontSize: 18,
   },
   input: {
     flex: 1,

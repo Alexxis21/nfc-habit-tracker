@@ -11,6 +11,7 @@ import {
   getChallenges,
 } from '../api/challenges';
 import { challengePhase } from '../utils/challengeDates';
+import Plus from 'lucide-react-native/icons/plus';
 
 const errorMessage = (err: unknown) =>
   err instanceof ApiError ? err.message : 'Could not connect to the server';
@@ -94,7 +95,7 @@ export const ChallengesSection: React.FC<ChallengesSectionProps> = ({ onCreate }
       {renderGroup('Finished', finished)}
 
       {onCreate && (
-        <Button title="New challenge" icon="➕" variant="outline" onPress={onCreate} style={styles.create} />
+        <Button title="New challenge" icon={Plus} variant="outline" onPress={onCreate} style={styles.create} />
       )}
     </View>
   );
@@ -108,3 +109,4 @@ const styles = StyleSheet.create({
   groupTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.primaryDark, fontFamily: theme.fonts.label },
   create: { marginTop: 20 },
 });
+

@@ -57,6 +57,7 @@ public class HabitService {
                 request.targetDaysPerWeek(),
                 request.scheduledDays()
         );
+        habit.setName(normalizeName(request.name()));
         if (request.remindersEnabled() != null) {
             habit.setRemindersEnabled(request.remindersEnabled());
         }
@@ -76,6 +77,7 @@ public class HabitService {
         habit.setTimeOfDay(parseTimeOfDay(request.timeOfDay()));
         habit.setTargetDaysPerWeek(request.targetDaysPerWeek());
         habit.setScheduledDays(request.scheduledDays());
+        habit.setName(normalizeName(request.name()));
         if (request.remindersEnabled() != null) {
             habit.setRemindersEnabled(request.remindersEnabled());
         }
@@ -102,6 +104,12 @@ public class HabitService {
         }
     }
 
+    private static String normalizeName(String name) {
+    if (name == null) return null;
+    String trimmed = name.trim();
+    return trimmed.isEmpty() ? null : trimmed;
+}
+
     private HabitResponseDto toDto(Habit habit, ZoneId zone) {
         HabitTemplate template = habit.getTemplate();
 
@@ -117,7 +125,8 @@ public class HabitService {
         return new HabitResponseDto(
                 habit.getId(),
                 template.getId(),
-                template.getTitle(),
+                habit.getDisplayTitle(),
+                habit.getName(),
                 template.getIcon(),
                 template.getCategory().getName(),
                 template.getCategory().getColorHex(),

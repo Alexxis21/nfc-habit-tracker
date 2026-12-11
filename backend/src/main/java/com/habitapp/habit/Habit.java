@@ -24,6 +24,9 @@ public class Habit {
     @JoinColumn(name = "template_id", nullable = false)
     private HabitTemplate template;
 
+    @Column(name = "name", length = 100)
+    private String name;
+
     @Column(name = "daily_target_count", nullable = false)
     private Integer dailyTargetCount;
 
@@ -63,6 +66,10 @@ public class Habit {
         this.scheduledDays = scheduledDays;
     }
 
+    public String getDisplayTitle() {
+        return (name != null && !name.isBlank()) ? name : template.getTitle();
+    }
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = Instant.now();
@@ -85,6 +92,7 @@ public class Habit {
     public Boolean getRemindersEnabled() { return remindersEnabled; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public String getName() { return name; }
 
     public void setTemplate(HabitTemplate template) { this.template = template; }
     public void setDailyTargetCount(Integer dailyTargetCount) { this.dailyTargetCount = dailyTargetCount; }
@@ -93,4 +101,5 @@ public class Habit {
     public void setScheduledDays(List<Integer> scheduledDays) { this.scheduledDays = scheduledDays; }
     public void setRemindersEnabled(Boolean remindersEnabled) { this.remindersEnabled = remindersEnabled; }
     public void setCurrentStreak(Integer currentStreak) { this.currentStreak = currentStreak; }
+    public void setName(String name) { this.name = name; }
 }

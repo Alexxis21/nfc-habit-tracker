@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Flame from 'lucide-react-native/icons/flame';
 import { theme } from '../theme';
 
 interface BestStreakBannerProps {
@@ -29,7 +30,7 @@ export const BestStreakBanner: React.FC<BestStreakBannerProps> = ({
       {/* Right Watermark Icon Box */}
       <View style={styles.rightWatermark}>
         <View style={styles.watermarkInner}>
-          <Text style={styles.flameIcon}>🔥</Text>
+          <Flame size={32} color="rgba(255, 255, 255, 0.9)" strokeWidth={1.75} />
         </View>
       </View>
     </View>
@@ -100,9 +101,5 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  flameIcon: {
-    fontSize: 34,
-    opacity: 0.9,
   },
 });

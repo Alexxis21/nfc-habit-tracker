@@ -8,6 +8,7 @@ import { HabitTemplateDto, getHabitTemplates } from '../api/habits';
 import { FriendDto, getFriends } from '../api/friends';
 import { createChallenge } from '../api/challenges';
 import { addDays, formatShortDate, startOfToday, toIsoDate } from '../utils/challengeDates';
+import { TemplateDropdown } from '../components/TemplateDropdown';
 
 const START_OPTIONS = [
   { offset: 0, label: 'Today' },
@@ -107,11 +108,11 @@ export const ChallengeFormScreen: React.FC<ChallengeFormScreenProps> = ({ onBack
       {!isLoading && !loadError && (
         <>
           <Text style={styles.label}>Habit</Text>
-          <View style={styles.chips}>
-            {templates.map((t) =>
-              renderChip(`${t.icon} ${t.title}`, t.id === templateId, () => setTemplateId(t.id), t.id)
-            )}
-          </View>
+            <TemplateDropdown
+            templates={templates}
+            selectedId={templateId}
+            onSelect={(t) => setTemplateId(t.id)}
+          />
 
           <Input
             label="Name"

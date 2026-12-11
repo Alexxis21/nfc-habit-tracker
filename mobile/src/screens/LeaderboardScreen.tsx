@@ -5,8 +5,10 @@ import { Card } from '../components/ui/Card';
 import { getLeaderboard, getPointsLeaderboard } from '../api/leaderboard';
 import { ApiError } from '../api/client';
 import { ChallengesSection } from '../components/ChallengesSection';
-
-const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
+import Flame from 'lucide-react-native/icons/flame';
+import Star from 'lucide-react-native/icons/star';
+import Target from 'lucide-react-native/icons/target';
+import type { LucideIcon } from 'lucide-react-native';
 
 export type Mode = 'streak' | 'points' | 'challenges';
 type RankingMode = Exclude<Mode, 'challenges'>;
@@ -19,28 +21,28 @@ interface LeaderboardRow {
   me: boolean;
 }
 
-const MODE_TEXT: Record<Mode, { title: string; info: string; icon: string }> = {
+const MODE_TEXT: Record<Mode, { title: string; info: string; icon: LucideIcon }> = {
   streak: {
     title: 'Streak leaderboard',
     info: 'Your longest ongoing streak, compared with your friends.',
-    icon: '🔥',
+    icon: Flame,
   },
   points: {
     title: 'Points leaderboard',
     info: 'All points earned from every habit since you joined, compared with your friends.',
-    icon: '⭐',
+    icon: Star,
   },
     challenges: {
     title: 'Challenges',
     info: 'Race your friends to the same goal on one habit. Everyone has their own progress.',
-    icon: '🎯',
+    icon: Target,
   },
 };
 
 const SEGMENTS: { mode: Mode; label: string }[] = [
-  { mode: 'streak', label: '🔥 Streak' },
-  { mode: 'points', label: '⭐ Points' },
-  { mode: 'challenges', label: '🎯 Challenges' },
+  { mode: 'streak', label: 'Streak' },
+  { mode: 'points', label: 'Points' },
+  { mode: 'challenges', label: 'Challenges' },
 ];
 
 function fetchRows(mode: RankingMode): Promise<LeaderboardRow[]> {
@@ -98,7 +100,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onMo
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.subhead}>WITH YOUR FRIENDS</Text>
+      {/* <Text style={styles.subhead}>WITH YOUR FRIENDS</Text> */}
       <Text style={styles.title}>{text.title}</Text>
 
       <View style={styles.segmentContainer}>
@@ -131,14 +133,15 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onMo
         <Card style={styles.card}>
           {entries.map((entry) => (
             <View key={entry.userId} style={[styles.row, entry.me && styles.rowMe]}>
-              <Text style={styles.rank}>{MEDALS[entry.rank] ?? entry.rank}</Text>
+              <Text style={styles.rank}>{ entry.rank}</Text>
               <Text style={styles.name} numberOfLines={1}>
                 {entry.displayName}
                 {entry.me ? ' (you)' : ''}
               </Text>
-              <Text style={styles.value}>
-                {text.icon} {entry.value}
-              </Text>
+              <View style={styles.valueRow}>
+                <text.icon size={14} color={theme.colors.primaryDark} />
+                <Text style={styles.value}>{entry.value}</Text>
+              </View>
             </View>
           ))}
         </Card>
@@ -177,4 +180,5 @@ const styles = StyleSheet.create({
   rank: { width: 32, fontSize: 18, textAlign: 'center', fontWeight: '700', color: theme.colors.onSurface },
   name: { flex: 1, fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
   value: { fontSize: 16, fontWeight: '800', color: theme.colors.primaryDark, fontFamily: theme.fonts.headline },
+  valueRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

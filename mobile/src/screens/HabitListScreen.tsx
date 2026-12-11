@@ -93,9 +93,9 @@ export const HabitListScreen: React.FC<HabitListScreenProps> = ({ onSelectHabit,
 
       {/* Date + Greeting */}
       <Text style={styles.dateLabel}>{dateLabel}</Text>
-      <Text style={styles.greeting}>Hello</Text>
+      <Text style={styles.greeting}>Have a nice day!</Text>
       <Text style={styles.greetingSub}>
-        You're on a {bestStreak}-day streak. Keep it up! 🔥
+        You're on a {bestStreak}-day streak. Keep it up!
       </Text>
 
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -119,9 +119,6 @@ export const HabitListScreen: React.FC<HabitListScreenProps> = ({ onSelectHabit,
       {/* Active Habits Section */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Active Habits</Text>
-        <TouchableOpacity>
-          <Text style={styles.sectionLink}>See all ›</Text>
-        </TouchableOpacity>
       </View>
 
       {habits.length === 0 && !error && (
@@ -188,7 +185,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   dateLabel: {
-    fontSize: 13,
+    fontSize: 20,
     color: theme.colors.onSurfaceVariant,
     fontFamily: theme.fonts.label,
     marginBottom: 4,

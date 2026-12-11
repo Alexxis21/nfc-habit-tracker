@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle, View } from 'react-native';
 import { theme } from '../../theme';
+import type { LucideIcon } from 'lucide-react-native';
 
 interface ButtonProps {
   title: string;
@@ -9,7 +10,7 @@ interface ButtonProps {
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
-  icon?: string;
+  icon?: LucideIcon;
   style?: ViewStyle;
   textStyle?: TextStyle;
 }
@@ -21,7 +22,7 @@ export const Button: React.FC<ButtonProps> = ({
   size = 'md',
   loading = false,
   disabled = false,
-  icon,
+  icon: Icon,
   style,
   textStyle,
 }) => {
@@ -92,9 +93,10 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={variant === 'outline' ? theme.colors.primary : '#FFFFFF'} />
       ) : (
-        <Text style={[styles.text, getTextStyle(), textStyle]}>
-          {icon ? `${icon}  ${title}` : title}
-        </Text>
+        <View style={styles.content}>
+          {Icon && <Icon size={18} color={getTextStyle().color as string} strokeWidth={2} />}
+          <Text style={[styles.text, getTextStyle(), textStyle]}>{title}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
@@ -113,5 +115,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     fontFamily: theme.fonts.headline,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
 });

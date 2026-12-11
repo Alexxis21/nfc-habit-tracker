@@ -46,6 +46,22 @@ public interface ScanLogRepository extends JpaRepository<ScanLog, Long> {
             @Param("from") Instant from,
             @Param("to") Instant to);
 
+    @Query(value = """
+        SELECT habit_id AS habitId,
+            (scanned_at AT TIME ZONE :zone)::date AS day,
+            COUNT(*) AS count
+        FROM scan_log
+        WHERE habit_id = :habitId
+        AND status = 'SUCCESS'
+        AND scanned_at >= :from
+        AND scanned_at < :to
+        GROUP BY habit_id, day
+        """, nativeQuery = true)
+    List<DailyScanCount> countSuccessfulScansPerDayForHabit(
+        @Param("habitId") Long habitId,
+        @Param("zone") String zone,
+        @Param("from") Instant from,
+        @Param("to") Instant to);
 
     @Query("""
         SELECT s.user.id AS userId, SUM(s.pointsAwarded) AS points

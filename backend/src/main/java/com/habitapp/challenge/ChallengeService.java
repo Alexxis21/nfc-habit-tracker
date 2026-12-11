@@ -111,7 +111,7 @@ public class ChallengeService {
         participantRepository.delete(mine);
     }
 
-        @Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public ChallengeDetailsDto getDetails(User me, Long challengeId) {
         ChallengeParticipant mine = findMyParticipation(me, challengeId);
         return buildDetails(mine, me);

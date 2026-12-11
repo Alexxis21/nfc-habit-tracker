@@ -12,16 +12,22 @@ import { theme } from '../theme';
 import { LeaderboardScreen, Mode as RankingMode } from '../screens/LeaderboardScreen';
 import { ChallengeFormScreen } from '../screens/ChallengeFormScreen';
 import { FriendDto, countReceivedInvitations, getFriends } from '../api/friends';
+import ChartColumn from 'lucide-react-native/icons/chart-column';
+import House from 'lucide-react-native/icons/house';
+import Settings from 'lucide-react-native/icons/settings';
+import Trophy from 'lucide-react-native/icons/trophy';
+import User from 'lucide-react-native/icons/user';
+import type { LucideIcon } from 'lucide-react-native';
 
 type Tab = 'home' | 'stats' | 'profile' | 'settings' | 'leaderboard';
 type Overlay = 'none' | 'form' | 'edit' | 'detail' | 'challengeForm';
 
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'home', label: 'Home', icon: '🏠' },
-  { key: 'stats', label: 'Stats', icon: '📊' },
-  { key: 'leaderboard', label: 'Ranking', icon: '🏆' },
-  { key: 'profile', label: 'Profile', icon: '👤' },
-  { key: 'settings', label: 'Settings', icon: '⚙️' },
+const TABS: { key: Tab; label: string; icon: LucideIcon }[] = [
+  { key: 'home', label: 'Home', icon: House },
+  { key: 'stats', label: 'Stats', icon: ChartColumn },
+  { key: 'leaderboard', label: 'Ranking', icon: Trophy },
+  { key: 'profile', label: 'Profile', icon: User },
+  { key: 'settings', label: 'Settings', icon: Settings },
 ];
 
 interface TabNavigatorProps {
@@ -153,7 +159,11 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
               }}
             >
               <View>
-                <Text style={styles.tabIcon}>{tab.icon}</Text>
+                <tab.icon
+                size={22}
+                color={isActive ? theme.colors.primaryDark : theme.colors.outline}
+                strokeWidth={isActive ? 2.25 : 1.75}
+              />
                 {tab.key === 'profile' && pendingInvites > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
@@ -200,10 +210,7 @@ const styles = StyleSheet.create({
   tabItemActive: {
     backgroundColor: theme.colors.secondaryContainer,
   },
-  tabIcon: {
-    fontSize: 18,
-  },
-    badge: {
+  badge: {
     position: 'absolute',
     top: -4,
     right: -10,

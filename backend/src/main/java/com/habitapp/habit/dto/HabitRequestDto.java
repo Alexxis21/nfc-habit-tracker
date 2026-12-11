@@ -3,6 +3,7 @@ package com.habitapp.habit.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
@@ -10,6 +11,8 @@ import java.util.List;
 public record HabitRequestDto(
         @Schema(description = "ID of the template the habit is based on", example = "1")
         @NotNull Long templateId,
+        @Schema(description = "Optional custom name to tell apart habits from the same template", nullable = true)
+        @Size(max = 100) String name,
         @Schema(description = "Count of successful scans in one day to complete the habit", example = "3")
         @NotNull @Min(1) Integer dailyTargetCount,
         @Schema(description = "Time of day when the habit should be performed", allowableValues = {"MORNING", "AFTERNOON", "EVENING", "ALL_DAY"})

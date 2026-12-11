@@ -4,6 +4,7 @@ import NfcManager from 'react-native-nfc-manager';
 import { theme } from '../theme';
 import { Button } from './ui/Button';
 import { registerNfcPromptListener } from '../nfc/nfcPrompt';
+import Nfc from 'lucide-react-native/icons/nfc';
 
 export const NfcWritePrompt: React.FC = () => {
   const [visible, setVisible] = useState(false);
@@ -21,7 +22,7 @@ export const NfcWritePrompt: React.FC = () => {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleCancel}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <Text style={styles.icon}>📶</Text>
+          <Text style={styles.icon}><Nfc size={40} color={theme.colors.primary} /></Text>
           <Text style={styles.title}>Hold your phone near the NFC sticker</Text>
           <Text style={styles.text}>Hold it still until writing finishes.</Text>
           <Button title="Cancel" onPress={handleCancel} variant="secondary" style={styles.button} />
