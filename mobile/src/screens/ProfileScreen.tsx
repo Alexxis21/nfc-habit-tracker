@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { FriendsSection } from '../components/FriendsSection';
 import { FriendDto } from '../api/friends';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface ProfileScreenProps {
   onLogout: () => void;
@@ -13,6 +14,8 @@ interface ProfileScreenProps {
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout, onFriendsChanged }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { user } = useAuth();
   const displayName = user?.displayName ?? '';
   const avatarInitial = displayName.charAt(0).toUpperCase() || '?';
@@ -40,16 +43,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ onLogout, onFriend
         onPress={onLogout}
         variant="outline"
         style={styles.logoutButton}
-        textStyle={{ color: theme.colors.error }}
+        textStyle={{ color: colors.error }}
       />
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     padding: theme.spacing.containerMargin,
@@ -60,13 +63,13 @@ const styles = StyleSheet.create({
   },
   subhead: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   title: {
     fontSize: 26,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   profileCard: {
@@ -78,7 +81,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: theme.colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -86,23 +89,23 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 30,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: c.onPrimary,
     fontFamily: theme.fonts.headline,
   },
   name: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   email: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     marginTop: 2,
     fontFamily: theme.fonts.label,
   },
   logoutButton: {
     marginTop: 24,
-    borderColor: theme.colors.error,
+    borderColor: c.error,
   },
-});
+}));

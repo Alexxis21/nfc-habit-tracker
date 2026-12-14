@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, ActivityIndicator, ViewStyle, TextStyle, View } from 'react-native';
 import { theme } from '../../theme';
 import type { LucideIcon } from 'lucide-react-native';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 interface ButtonProps {
   title: string;
@@ -26,26 +27,28 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
 }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const getVariantStyle = (): ViewStyle => {
     switch (variant) {
       case 'secondary':
         return {
-          backgroundColor: theme.colors.secondaryContainer,
+          backgroundColor: colors.secondaryContainer,
         };
       case 'outline':
         return {
           backgroundColor: 'transparent',
           borderWidth: 1.5,
-          borderColor: theme.colors.primary,
+          borderColor: colors.primary,
         };
       case 'danger':
         return {
-          backgroundColor: theme.colors.error,
+          backgroundColor: colors.error,
         };
       case 'primary':
       default:
         return {
-          backgroundColor: theme.colors.primary,
+          backgroundColor: colors.primary,
           ...theme.shadows.active,
         };
     }
@@ -54,14 +57,14 @@ export const Button: React.FC<ButtonProps> = ({
   const getTextStyle = (): TextStyle => {
     switch (variant) {
       case 'secondary':
-        return { color: theme.colors.onSurface };
+        return { color: colors.onSurface };
       case 'outline':
-        return { color: theme.colors.primary };
+        return { color: colors.primary };
       case 'danger':
-        return { color: '#FFFFFF' };
+        return { color: colors.onPrimary };
       case 'primary':
       default:
-        return { color: '#FFFFFF' };
+        return { color: colors.onPrimary };
     }
   };
 
@@ -91,7 +94,7 @@ export const Button: React.FC<ButtonProps> = ({
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? theme.colors.primary : '#FFFFFF'} />
+        <ActivityIndicator color={variant === 'outline' ? colors.primary : colors.onPrimary} />
       ) : (
         <View style={styles.content}>
           {Icon && <Icon size={18} color={getTextStyle().color as string} strokeWidth={2} />}
@@ -102,7 +105,7 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -121,4 +124,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-});
+}));

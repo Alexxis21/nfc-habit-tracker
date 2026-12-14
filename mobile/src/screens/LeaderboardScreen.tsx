@@ -9,6 +9,7 @@ import Flame from 'lucide-react-native/icons/flame';
 import Star from 'lucide-react-native/icons/star';
 import Target from 'lucide-react-native/icons/target';
 import type { LucideIcon } from 'lucide-react-native';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 export type Mode = 'streak' | 'points' | 'challenges';
 type RankingMode = Exclude<Mode, 'challenges'>;
@@ -63,6 +64,8 @@ interface LeaderboardScreenProps {
 }
 
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onModeChange, onCreateChallenge }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [entries, setEntries] = useState<LeaderboardRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +124,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onMo
         <ChallengesSection onCreate={onCreateChallenge} />
       ) : (
         <>
-        {isLoading && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
+        {isLoading && <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />}
 
         {error && <Text style={styles.error}>{error}</Text>}
 
@@ -139,7 +142,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onMo
                 {entry.me ? ' (you)' : ''}
               </Text>
               <View style={styles.valueRow}>
-                <text.icon size={14} color={theme.colors.primaryDark} />
+                <text.icon size={14} color={colors.primaryDark} />
                 <Text style={styles.value}>{entry.value}</Text>
               </View>
             </View>
@@ -155,30 +158,30 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({ mode, onMo
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   content: { padding: theme.spacing.containerMargin, paddingBottom: 40 },
-  subhead: { fontSize: 13, color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
-  title: { fontSize: 26, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline, marginBottom: 12 },
-  info: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 8, marginBottom: 8, fontFamily: theme.fonts.body },
-  error: { fontSize: 13, color: theme.colors.error, marginTop: 12, fontFamily: theme.fonts.body },
+  subhead: { fontSize: 13, color: c.onSurfaceVariant, fontFamily: theme.fonts.label },
+  title: { fontSize: 26, fontWeight: '800', color: c.onSurface, fontFamily: theme.fonts.headline, marginBottom: 12 },
+  info: { fontSize: 13, color: c.onSurfaceVariant, marginTop: 8, marginBottom: 8, fontFamily: theme.fonts.body },
+  error: { fontSize: 13, color: c.error, marginTop: 12, fontFamily: theme.fonts.body },
   loader: { marginTop: 24 },
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     padding: 4,
     alignSelf: 'flex-start',
   },
   segmentBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: theme.borderRadius.full },
-  segmentBtnActive: { backgroundColor: theme.colors.surface, ...theme.shadows.card },
-  segmentText: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
-  segmentTextActive: { color: theme.colors.primaryDark, fontWeight: '700' },
+  segmentBtnActive: { backgroundColor: c.surface, ...theme.shadows.card },
+  segmentText: { fontSize: 13, fontWeight: '600', color: c.onSurfaceVariant, fontFamily: theme.fonts.label },
+  segmentTextActive: { color: c.primaryDark, fontWeight: '700' },
   card: { marginTop: 12, paddingVertical: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 12, borderRadius: theme.borderRadius.lg },
-  rowMe: { backgroundColor: theme.colors.secondaryContainer },
-  rank: { width: 32, fontSize: 18, textAlign: 'center', fontWeight: '700', color: theme.colors.onSurface },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
-  value: { fontSize: 16, fontWeight: '800', color: theme.colors.primaryDark, fontFamily: theme.fonts.headline },
+  rowMe: { backgroundColor: c.secondaryContainer },
+  rank: { width: 32, fontSize: 18, textAlign: 'center', fontWeight: '700', color: c.onSurface },
+  name: { flex: 1, fontSize: 16, fontWeight: '700', color: c.onSurface, fontFamily: theme.fonts.body },
+  value: { fontSize: 16, fontWeight: '800', color: c.primaryDark, fontFamily: theme.fonts.headline },
   valueRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-});
+}));

@@ -5,8 +5,11 @@ import { theme } from '../theme';
 import { Button } from './ui/Button';
 import { registerNfcPromptListener } from '../nfc/nfcPrompt';
 import Nfc from 'lucide-react-native/icons/nfc';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 export const NfcWritePrompt: React.FC = () => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -22,7 +25,7 @@ export const NfcWritePrompt: React.FC = () => {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleCancel}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
-          <Text style={styles.icon}><Nfc size={40} color={theme.colors.primary} /></Text>
+          <Text style={styles.icon}><Nfc size={40} color={colors.primary} /></Text>
           <Text style={styles.title}>Hold your phone near the NFC sticker</Text>
           <Text style={styles.text}>Hold it still until writing finishes.</Text>
           <Button title="Cancel" onPress={handleCancel} variant="secondary" style={styles.button} />
@@ -32,7 +35,7 @@ export const NfcWritePrompt: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -42,7 +45,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     borderRadius: theme.borderRadius.xl,
     padding: 24,
     alignItems: 'center',
@@ -54,14 +57,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
     textAlign: 'center',
     marginBottom: 8,
   },
   text: {
     fontSize: 14,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
   },
@@ -69,4 +72,4 @@ const styles = StyleSheet.create({
     marginTop: 20,
     alignSelf: 'stretch',
   },
-});
+}));

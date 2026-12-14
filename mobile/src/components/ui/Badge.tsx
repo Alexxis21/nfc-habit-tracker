@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
 import { theme } from '../../theme';
 import type { LucideIcon } from 'lucide-react-native';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 interface BadgeProps {
   label: string;
@@ -14,12 +15,16 @@ interface BadgeProps {
 
 export const Badge: React.FC<BadgeProps> = ({
   label,
-  color = theme.colors.primaryDark,
-  backgroundColor = theme.colors.secondaryContainer,
+  color: colorProp,
+  backgroundColor: backgroundProp,
   style,
   textStyle,
   icon: Icon,
 }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.primaryDark;
+  const backgroundColor = backgroundProp ?? colors.secondaryContainer;
   return (
     <View style={[styles.badge, { backgroundColor }, style]}>
       <View style={styles.content}>
@@ -30,7 +35,7 @@ export const Badge: React.FC<BadgeProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   badge: {
     paddingVertical: 4,
     paddingHorizontal: 10,
@@ -49,4 +54,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-});
+}));

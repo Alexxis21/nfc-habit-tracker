@@ -8,6 +8,7 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Lock from 'lucide-react-native/icons/lock';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface TemplateDropdownProps {
   templates: HabitTemplateDto[];
@@ -24,6 +25,8 @@ export const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   locked = false,
   placeholder = 'Choose a habit',
 }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const selected = templates.find((t) => t.id === selectedId);
 
@@ -52,10 +55,10 @@ export const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
           </View>
         </View>
           {locked
-          ? <Lock size={16} color={theme.colors.outline} />
+          ? <Lock size={16} color={colors.outline} />
           : isOpen
-            ? <ChevronUp size={18} color={theme.colors.primaryDark} />
-            : <ChevronDown size={18} color={theme.colors.primaryDark} />}
+            ? <ChevronUp size={18} color={colors.primaryDark} />
+            : <ChevronDown size={18} color={colors.primaryDark} />}
       </TouchableOpacity>
 
       {isOpen && !locked && (
@@ -73,7 +76,7 @@ export const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
                   <Text style={[styles.optionTitle, isSelected && styles.optionTitleActive]}>{item.title}</Text>
                   <Text style={styles.optionSub}>{subtitle(item)}</Text>
                 </View>
-                {isSelected && <Text style={styles.checkMark}><Check size={16} color={theme.colors.primaryDark} /></Text>}
+                {isSelected && <Text style={styles.checkMark}><Check size={16} color={colors.primaryDark} /></Text>}
               </TouchableOpacity>
             );
           })}
@@ -83,14 +86,14 @@ export const TemplateDropdown: React.FC<TemplateDropdownProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderWidth: 1.5,
-    borderColor: theme.colors.primaryDark,
+    borderColor: c.primaryDark,
     borderRadius: theme.borderRadius.lg,
     padding: 12,
   },
@@ -99,20 +102,20 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   iconEmoji: { fontSize: 22 },
   info: { flex: 1 },
-  selectedTitle: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.headline },
-  selectedSub: { fontSize: 12, color: theme.colors.onSurfaceVariant, marginTop: 2, fontFamily: theme.fonts.label },
-  arrow: { fontSize: 14, color: theme.colors.primaryDark, fontWeight: '800', paddingLeft: 8 },
+  selectedTitle: { fontSize: 15, fontWeight: '700', color: c.onSurface, fontFamily: theme.fonts.headline },
+  selectedSub: { fontSize: 12, color: c.onSurfaceVariant, marginTop: 2, fontFamily: theme.fonts.label },
+  arrow: { fontSize: 14, color: c.primaryDark, fontWeight: '800', paddingLeft: 8 },
   list: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: theme.colors.outlineVariant,
+    borderColor: c.outlineVariant,
     borderRadius: theme.borderRadius.lg,
     marginTop: 8,
     overflow: 'hidden',
@@ -123,12 +126,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
+    borderBottomColor: c.surfaceContainer,
   },
-  optionActive: { backgroundColor: '#F0FDFA' },
+  optionActive: { backgroundColor: c.accentSurface },
   optionEmoji: { marginRight: 12 },
-  optionTitle: { fontSize: 14, fontWeight: '600', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
-  optionTitleActive: { color: theme.colors.primaryDark, fontWeight: '700' },
-  optionSub: { fontSize: 11, color: theme.colors.outline, marginTop: 2, fontFamily: theme.fonts.label },
-  checkMark: { fontSize: 16, color: theme.colors.primaryDark, fontWeight: '800' },
-});
+  optionTitle: { fontSize: 14, fontWeight: '600', color: c.onSurface, fontFamily: theme.fonts.body },
+  optionTitleActive: { color: c.primaryDark, fontWeight: '700' },
+  optionSub: { fontSize: 11, color: c.outline, marginTop: 2, fontFamily: theme.fonts.label },
+  checkMark: { fontSize: 16, color: c.primaryDark, fontWeight: '800' },
+}));

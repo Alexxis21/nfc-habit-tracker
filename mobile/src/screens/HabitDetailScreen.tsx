@@ -17,6 +17,7 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Flame from 'lucide-react-native/icons/flame';
 import Nfc from 'lucide-react-native/icons/nfc';
 import Tag from 'lucide-react-native/icons/tag';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface HabitDetailScreenProps {
   habit: Habit;
@@ -34,6 +35,8 @@ const MILESTONE_THRESHOLDS = [7, 14, 30, 60, 100];
 // };
 
 export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: initialHabit, onBack, onEdit }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [habit, setHabit] = useState<Habit>(initialHabit);
   const nextThreshold = MILESTONE_THRESHOLDS.find((t) => t > habit.streak) ?? MILESTONE_THRESHOLDS[MILESTONE_THRESHOLDS.length - 1];
   const daysUntilNext = Math.max(0, nextThreshold - habit.streak);
@@ -111,12 +114,12 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
       {/* Header Row */}
       <View style={styles.headerRow}>
         <TouchableOpacity onPress={onBack} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <ArrowLeft size={22} color={theme.colors.primaryDark} />
+          <ArrowLeft size={22} color={colors.primaryDark} />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {habit.title}
         </Text>
-        <Badge icon={Flame} label={`${habit.streak} Day Streak`} backgroundColor={theme.colors.secondaryContainer} color={theme.colors.primaryDark} />
+        <Badge icon={Flame} label={`${habit.streak} Day Streak`} backgroundColor={colors.secondaryContainer} color={colors.primaryDark} />
       </View>
 
       {/* Consistency Map */}
@@ -147,8 +150,8 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
         {/* <Badge
           label={tier.label}
           icon={tier.icon}
-          backgroundColor={theme.colors.surfaceContainer}
-          color={theme.colors.onSurface}
+          backgroundColor={colors.surfaceContainer}
+          color={colors.onSurface}
           style={styles.tierBadge}
         /> */}
       </Card>
@@ -157,7 +160,7 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
         <>
           {/* NFC Mapping Card */}
           <Card style={styles.nfcCard}>
-            <Text style={styles.sectionTitle}><Tag size={16} color={theme.colors.onSurface} /> Linked NFC Tag</Text>
+            <Text style={styles.sectionTitle}><Tag size={16} color={colors.onSurface} /> Linked NFC Tag</Text>
             <View style={styles.nfcDetailRow}>
               {/* <Text style={styles.nfcLabel}>NDEF identifier:</Text> */}
               <Text style={styles.nfcVal}>{habit.nfcTagId}</Text>
@@ -257,10 +260,10 @@ export const HabitDetailScreen: React.FC<HabitDetailScreenProps> = ({ habit: ini
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     padding: theme.spacing.containerMargin,
@@ -273,7 +276,7 @@ const styles = StyleSheet.create({
   },
   backArrow: {
     fontSize: 22,
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     marginRight: 12,
     fontWeight: '700',
   },
@@ -281,14 +284,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
     marginRight: 8,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     marginBottom: 4,
     fontFamily: theme.fonts.headline,
   },
@@ -298,7 +301,7 @@ const styles = StyleSheet.create({
   },
   milestoneSub: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     alignSelf: 'flex-start',
     marginBottom: 18,
     fontFamily: theme.fonts.label,
@@ -318,16 +321,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
+    borderBottomColor: c.surfaceContainer,
   },
   nfcLabel: {
     fontSize: 14,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
   },
   nfcVal: {
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
   },
   howItWorksCard: {
     marginBottom: 16,
@@ -340,13 +343,13 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: theme.colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   stepNumberText: {
-    color: '#FFFFFF',
+    color: c.onPrimary,
     fontSize: 13,
     fontWeight: '800',
   },
@@ -356,13 +359,13 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     marginBottom: 2,
     fontFamily: theme.fonts.headline,
   },
   stepDesc: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     lineHeight: 18,
     fontFamily: theme.fonts.body,
   },
@@ -375,29 +378,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: c.surfaceContainer,
   },
   tableLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: c.outline,
     fontWeight: '500',
     fontFamily: theme.fonts.label,
   },
   tableValueBold: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: c.onSurface,
     fontFamily: theme.fonts.body,
   },
   reminderActiveText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F766E',
+    color: c.accent,
     fontFamily: theme.fonts.body,
   },
   italicText: {
     fontStyle: 'italic',
     fontWeight: '500',
-    color: '#94A3B8',
+    color: c.outline,
   },
-});
+}));

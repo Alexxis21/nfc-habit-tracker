@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Flame from 'lucide-react-native/icons/flame';
 import { theme } from '../theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface BestStreakBannerProps {
   label?: string;
@@ -14,6 +15,7 @@ export const BestStreakBanner: React.FC<BestStreakBannerProps> = ({
   streakDays = 14,
   habitTitle = 'Morning glass of water',
 }) => {
+  const styles = useStyles();
   return (
     <View style={styles.banner}>
       <View style={styles.leftContent}>
@@ -37,9 +39,9 @@ export const BestStreakBanner: React.FC<BestStreakBannerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   banner: {
-    backgroundColor: '#006B5C', // Deep Teal ze Stitcha
+    backgroundColor: '#006B5C', // Deep Teal ze Stitcha: ten sam w obu trybach, biały tekst na nim jest czytelny
     borderRadius: theme.borderRadius.xl,
     padding: 20,
     flexDirection: 'row',
@@ -102,4 +104,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -12,6 +12,7 @@ import {
 } from '../api/challenges';
 import { challengePhase } from '../utils/challengeDates';
 import Plus from 'lucide-react-native/icons/plus';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 const errorMessage = (err: unknown) =>
   err instanceof ApiError ? err.message : 'Could not connect to the server';
@@ -21,6 +22,8 @@ interface ChallengesSectionProps {
 }
 
 export const ChallengesSection: React.FC<ChallengesSectionProps> = ({ onCreate }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [challenges, setChallenges] = useState<ChallengeDetailsDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +82,7 @@ export const ChallengesSection: React.FC<ChallengesSectionProps> = ({ onCreate }
     );
 
   if (isLoading) {
-    return <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />;
+    return <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />;
   }
 
   return (
@@ -101,12 +104,12 @@ export const ChallengesSection: React.FC<ChallengesSectionProps> = ({ onCreate }
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loader: { marginTop: 24 },
-  error: { fontSize: 13, color: theme.colors.error, marginTop: 12, fontFamily: theme.fonts.body },
-  empty: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 16, fontFamily: theme.fonts.body },
+  error: { fontSize: 13, color: c.error, marginTop: 12, fontFamily: theme.fonts.body },
+  empty: { fontSize: 13, color: c.onSurfaceVariant, marginTop: 16, fontFamily: theme.fonts.body },
   group: { marginTop: 16 },
-  groupTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.primaryDark, fontFamily: theme.fonts.label },
+  groupTitle: { fontSize: 13, fontWeight: '700', color: c.primaryDark, fontFamily: theme.fonts.label },
   create: { marginTop: 20 },
-});
+}));
 

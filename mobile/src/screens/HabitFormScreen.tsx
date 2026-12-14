@@ -14,6 +14,7 @@ import Sunrise from 'lucide-react-native/icons/sunrise';
 import Sun from 'lucide-react-native/icons/sun';
 import Moon from 'lucide-react-native/icons/moon';
 import Nfc from 'lucide-react-native/icons/nfc';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface HabitFormScreenProps {
   habit? : Habit;
@@ -32,6 +33,8 @@ const DAY_TO_ISO: Record<string, number> = { Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, 
 const ALL_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
 export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, onSaveHabit }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [templates, setTemplates] = useState<HabitTemplateDto[]>([]);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -160,7 +163,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
   if (isLoadingTemplates) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -178,7 +181,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <ArrowLeft size={22} color={theme.colors.primaryDark} />
+          <ArrowLeft size={22} color={colors.primaryDark} />
         </TouchableOpacity>
         <Text style={styles.title}>{habit ? 'Edit Habit' : 'Add Habit'}</Text>
         <Text style={styles.menuIcon}>⋮</Text>
@@ -197,7 +200,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
             <Text style={styles.nfcCardSub}>You will assign the sticker right after saving the habit.</Text>
           </View>
           <View style={styles.nfcIconBox}>
-            <Text style={styles.nfcIconEmoji}> <Nfc size={26} color="#0F766E" /> </Text>
+            <Nfc size={26} color={colors.accent} />
           </View>
         </View>
 
@@ -325,7 +328,7 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
               style={[styles.timeOfDayBox, isSelected && styles.timeOfDayBoxActive]}
               onPress={() => setTimeOfDay(option.key)}
             >
-              <option.icon size={20} color={isSelected ? '#FFFFFF' : theme.colors.onSurfaceVariant} />
+              <option.icon size={20} color={isSelected ? colors.onPrimary : colors.onSurfaceVariant} />
               <Text style={[styles.timeOfDayLabel, isSelected && styles.whiteText]}>{option.label}</Text>
             </TouchableOpacity>
           );
@@ -346,21 +349,21 @@ export const HabitFormScreen: React.FC<HabitFormScreenProps> = ({ habit,onBack, 
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     padding: theme.spacing.containerMargin,
   },
   errorText: {
     fontSize: 13,
-    color: theme.colors.error,
+    color: c.error,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
     marginBottom: 8,
@@ -376,7 +379,7 @@ const styles = StyleSheet.create({
   },
   backArrow: {
     fontSize: 22,
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '700',
     marginRight: 12,
   },
@@ -384,25 +387,25 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 20,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   menuIcon: {
     fontSize: 20,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontWeight: '800',
   },
   sectionLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     marginTop: 18,
     marginBottom: 8,
     fontFamily: theme.fonts.label,
   },
   nfcCard: {
-    backgroundColor: '#F0FDFA',
-    borderColor: '#99F6E4',
+    backgroundColor: c.accentSurface,
+    borderColor: c.accentBorder,
     borderWidth: 1,
   },
   nfcTopRow: {
@@ -423,26 +426,26 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#16A34A',
+    backgroundColor: c.successText,
     marginRight: 6,
   },
   nfcReadyLabel: {
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.8,
-    color: '#16A34A',
+    color: c.successText,
     fontFamily: theme.fonts.label,
   },
   nfcCardTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F766E',
+    color: c.accent,
     marginBottom: 4,
     fontFamily: theme.fonts.headline,
   },
   nfcCardSub: {
     fontSize: 13,
-    color: '#115E59',
+    color: c.accentText,
     lineHeight: 18,
     fontFamily: theme.fonts.body,
   },
@@ -450,7 +453,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: theme.borderRadius.lg,
-    backgroundColor: '#CCFBF1',
+    backgroundColor: c.accentSurfaceStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,22 +468,22 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   pairedSuccessBox: {
-    backgroundColor: '#CCFBF1',
+    backgroundColor: c.accentSurfaceStrong,
     padding: 12,
     borderRadius: theme.borderRadius.md,
     alignItems: 'center',
   },
   pairedText: {
-    color: '#0F766E',
+    color: c.accent,
     fontWeight: '700',
     fontSize: 14,
   },
   whiteText: {
-    color: '#FFFFFF',
+    color: c.onPrimary,
   },
   frequencySegmentContainer: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     padding: 4,
     marginBottom: 16,
@@ -493,17 +496,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   frequencySegmentActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.surface,
     ...theme.shadows.card,
   },
   frequencySegmentText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: c.outline,
     fontFamily: theme.fonts.label,
   },
   frequencySegmentTextActive: {
-    color: '#0F766E',
+    color: c.accent,
     fontWeight: '700',
   },
   daysRow: {
@@ -519,15 +522,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayCircleActive: {
-    backgroundColor: '#0F766E',
+    backgroundColor: c.accent,
   },
   dayCircleInactive: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: c.surfaceContainerHigh,
   },
   dayCircleText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#475569',
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   timeOfDayRow: {
@@ -539,11 +542,11 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
     paddingVertical: 14,
     borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     alignItems: 'center',
   },
   timeOfDayBoxActive: {
-    backgroundColor: '#0F766E',
+    backgroundColor: c.accent,
   },
   timeOfDayIcon: {
     fontSize: 20,
@@ -552,14 +555,14 @@ const styles = StyleSheet.create({
   timeOfDayLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
     stepperRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.lg,
     padding: 8,
   },
@@ -567,17 +570,17 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#0F766E',
+    backgroundColor: c.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperBtnDisabled: {
-    backgroundColor: '#CBD5E1',
+    backgroundColor: c.outlineVariant,
   },
   stepperBtnText: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: c.onPrimary,
     lineHeight: 26,
   },
   stepperValueBox: {
@@ -586,12 +589,12 @@ const styles = StyleSheet.create({
   stepperValue: {
     fontSize: 24,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   stepperUnit: {
     fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   saveButton: {
@@ -601,9 +604,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderWidth: 1.5,
-    borderColor: theme.colors.primaryDark,
+    borderColor: c.primaryDark,
     borderRadius: theme.borderRadius.lg,
     padding: 12,
   },
@@ -616,7 +619,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -630,25 +633,25 @@ const styles = StyleSheet.create({
   dropdownSelectedTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   dropdownSelectedSub: {
     fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     marginTop: 2,
     fontFamily: theme.fonts.label,
   },
   dropdownArrow: {
     fontSize: 14,
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '800',
     paddingLeft: 8,
   },
   dropdownListContainer: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: theme.colors.outlineVariant,
+    borderColor: c.outlineVariant,
     borderRadius: theme.borderRadius.lg,
     marginTop: 8,
     overflow: 'hidden',
@@ -659,10 +662,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
+    borderBottomColor: c.surfaceContainer,
   },
   dropdownOptionActive: {
-    backgroundColor: '#F0FDFA',
+    backgroundColor: c.accentSurface,
   },
   optionEmoji: {
     fontSize: 20,
@@ -674,22 +677,22 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.body,
   },
   optionTitleActive: {
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '700',
   },
   optionSub: {
     fontSize: 11,
-    color: theme.colors.outline,
+    color: c.outline,
     marginTop: 2,
     fontFamily: theme.fonts.label,
   },
   checkMark: {
     fontSize: 16,
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '800',
   },
-});
+}));

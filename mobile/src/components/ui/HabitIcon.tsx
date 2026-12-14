@@ -15,7 +15,7 @@ import Smile from 'lucide-react-native/icons/smile';
 import Sun from 'lucide-react-native/icons/sun';
 import Wind from 'lucide-react-native/icons/wind';
 import type { LucideIcon } from 'lucide-react-native';
-import { theme } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
 
 const ICON_BY_EMOJI: Record<string, LucideIcon> = {
   '💧': Droplet,
@@ -44,7 +44,9 @@ interface HabitIconProps {
   color?: string;
 }
 
-export const HabitIcon: React.FC<HabitIconProps> = ({ emoji, size = 22, color = theme.colors.primaryDark }) => {
+export const HabitIcon: React.FC<HabitIconProps> = ({ emoji, size = 22, color: colorProp }) => {
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.primaryDark;
   const Icon = ICONS.get(normalize(emoji));
   if (!Icon) {
     return <Text style={{ fontSize: size }}>{emoji}</Text>;

@@ -9,6 +9,7 @@ import { Card } from '../components/ui/Card';
 import { areRemindersEnabled, setRemindersEnabled, syncReminders } from '../notifications/reminders';
 import { getHabits } from '../api/habits';
 import { mapHabitDtoToHabit } from '../types/habit';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface SettingsRowProps {
   icon: LucideIcon;
@@ -17,25 +18,30 @@ interface SettingsRowProps {
   onChange: (v: boolean) => void;
 }
 
-const SettingsRow: React.FC<SettingsRowProps> = ({ icon: Icon, label, value, onChange }) => (
-  <View style={styles.row}>
-    <View style={styles.rowIcon}>
-      <Icon size={20} color={theme.colors.onSurfaceVariant} strokeWidth={1.75} />
+const SettingsRow: React.FC<SettingsRowProps> = ({ icon: Icon, label, value, onChange }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowIcon}>
+        <Icon size={20} color={colors.onSurfaceVariant} strokeWidth={1.75} />
+      </View>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ false: colors.surfaceContainerHigh, true: colors.primary }}
+        thumbColor={colors.onPrimary}
+      />
     </View>
-    <Text style={styles.rowLabel}>{label}</Text>
-    <Switch
-      value={value}
-      onValueChange={onChange}
-      trackColor={{ false: theme.colors.surfaceContainerHigh, true: theme.colors.primary }}
-      thumbColor="#FFFFFF"
-    />
-  </View>
-);
+  );
+};
 
 export const SettingsScreen: React.FC = () => {
   const [notifications, setNotifications] = useState(true);
-  const [nfcAutoOpen, setNfcAutoOpen] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+
+  const styles = useStyles();
+  const {mode, setMode} = useTheme();
 
   useEffect(() => {
     areRemindersEnabled().then(setNotifications);
@@ -73,8 +79,7 @@ export const SettingsScreen: React.FC = () => {
 
       <Card style={styles.card}>
         <SettingsRow icon={Bell} label="Reminder notifications" value={notifications} onChange={handleRemindersChange} />
-        <SettingsRow icon={Nfc} label="Auto-open after NFC scan" value={nfcAutoOpen} onChange={setNfcAutoOpen} />
-        <SettingsRow icon={Moon} label="Dark mode" value={darkMode} onChange={setDarkMode} />
+        <SettingsRow icon={Moon} label="Dark mode" value={mode === 'dark' } onChange={(on) => setMode(on ? 'dark' : 'light')} />
       </Card>
 
       <Card style={styles.aboutCard}>
@@ -84,10 +89,10 @@ export const SettingsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     padding: theme.spacing.containerMargin,
@@ -98,13 +103,13 @@ const styles = StyleSheet.create({
   },
   subhead: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   title: {
     fontSize: 26,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   card: {
@@ -115,7 +120,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
+    borderBottomColor: c.surfaceContainer,
   },
   rowIcon: {
     marginRight: 12,
@@ -124,7 +129,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.body,
   },
   aboutCard: {
@@ -134,13 +139,13 @@ const styles = StyleSheet.create({
   aboutTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   aboutText: {
     fontSize: 12,
-    color: theme.colors.outline,
+    color: c.outline,
     marginTop: 4,
     fontFamily: theme.fonts.label,
   },
-});
+}));

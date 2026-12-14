@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { theme } from '../../theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 interface CircularProgressProps {
   percentage: number;
@@ -21,12 +22,16 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
   percentage,
   size = 96,
   strokeWidth = 10,
-  color = theme.colors.primary,
-  trackColor = theme.colors.secondaryContainer,
+  color: colorProp,
+  trackColor: trackProp,
   label,
   sublabel,
   style,
 }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const color = colorProp ?? colors.primary;
+  const trackColor = trackProp ?? colors.secondaryContainer;
   const clamped = Math.min(100, Math.max(0, percentage));
   const filledTicks = Math.round((clamped / 100) * TICK_COUNT);
   const radius = (size - strokeWidth) / 2;
@@ -79,27 +84,27 @@ export const CircularProgress: React.FC<CircularProgressProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   tick: {
     position: 'absolute',
   },
   centerHole: {
     position: 'absolute',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   sublabel: {
     fontSize: 10,
     fontWeight: '600',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
     marginTop: 2,
   },
-});
+}));

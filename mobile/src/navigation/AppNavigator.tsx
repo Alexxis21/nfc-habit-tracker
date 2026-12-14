@@ -8,6 +8,7 @@ import { TabNavigator } from './TabNavigator';
 import { useAuth } from '../context/AuthContext';
 import { theme } from '../theme';
 import { ScanScreen } from '../screens/ScanScreen';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 
 export type RootStackParamList = {
@@ -30,6 +31,8 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 export const AppNavigator: React.FC = () => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { user, isLoading, logout } = useAuth();
   const [pendingTagId, setPendingTagId] = useState<string | undefined>(undefined);
 
@@ -49,7 +52,7 @@ export const AppNavigator: React.FC = () => {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -114,11 +117,11 @@ export const AppNavigator: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
-});
+}));

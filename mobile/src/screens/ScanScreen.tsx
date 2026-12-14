@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import CircleCheck from 'lucide-react-native/icons/check-circle-2';
 import PartyPopper from 'lucide-react-native/icons/party-popper';
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface ScanScreenProps {
   tagId?: string;
@@ -35,6 +36,8 @@ const toErrorState = (err: unknown): ScanState => {
 };
 
 export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRequired }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { user } = useAuth();
   const [state, setState] = useState<ScanState>({ status: 'loading' });
   const lastScannedTagId = useRef<string | undefined>(undefined);
@@ -78,14 +81,14 @@ export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRe
     <View style={styles.container}>
       {state.status === 'loading' && (
         <>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.line}>Registering scan…</Text>
         </>
       )}
 
       {state.status === 'success' && (
         <>
-          <Text style={styles.icon}>{state.result.completedToday ? <PartyPopper size={56} color={theme.colors.primary} /> : <CircleCheck size={56} color={theme.colors.primary} />}</Text>
+          <Text style={styles.icon}>{state.result.completedToday ? <PartyPopper size={56} color={colors.primary} /> : <CircleCheck size={56} color={colors.primary} />}</Text>
           <Text style={styles.title}>Scan registered</Text>
           <Text style={styles.line}>
             Today: {state.result.todayCount}/{state.result.dailyTargetCount}
@@ -102,7 +105,7 @@ export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRe
 
       {state.status === 'error' && (
         <>
-          <Text style={styles.icon}><TriangleAlert size={56} color={theme.colors.error} /></Text>
+          <Text style={styles.icon}><TriangleAlert size={56} color={colors.error} /></Text>
           <Text style={styles.title}>Scan failed</Text>
           <Text style={styles.error}>{state.message}</Text>
         </>
@@ -123,12 +126,12 @@ export const ScanScreen: React.FC<ScanScreenProps> = ({ tagId, onDone, onLoginRe
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
     padding: theme.spacing.containerMargin,
   },
   icon: {
@@ -138,26 +141,26 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
     marginBottom: 16,
   },
   line: {
     fontSize: 16,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
     marginTop: 6,
   },
   points: {
     fontSize: 22,
     fontWeight: '800',
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontFamily: theme.fonts.headline,
     marginTop: 14,
   },
     pointsNote: {
     fontSize: 14,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
     marginTop: 14,
     textAlign: 'center',
@@ -165,12 +168,12 @@ const styles = StyleSheet.create({
   goal: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     marginTop: 10,
   },
   error: {
     fontSize: 14,
-    color: theme.colors.error,
+    color: c.error,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
   },
@@ -182,4 +185,4 @@ const styles = StyleSheet.create({
     marginTop: 12,
     alignSelf: 'stretch',
   },
-});
+}));

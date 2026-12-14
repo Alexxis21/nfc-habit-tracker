@@ -6,6 +6,7 @@ import { FriendDto, FriendRelation, getFriends, inviteFriend, lookupFriend, acce
 import { ApiError } from '../api/client';
 import { Input } from './ui/Input';
 import { Button } from './ui/Button';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -22,6 +23,8 @@ interface FriendsSectionProps {
 }
 
 export const FriendsSection: React.FC<FriendsSectionProps> = ({ onFriendsChanged }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [friends, setFriends] = useState<FriendDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -167,7 +170,7 @@ export const FriendsSection: React.FC<FriendsSectionProps> = ({ onFriendsChanged
   return (
     <Card style={styles.card}>
       <Text style={styles.title}>Friends</Text>
-      {isLoading && <ActivityIndicator color={theme.colors.primary} />}
+      {isLoading && <ActivityIndicator color={colors.primary} />}
 
       {error && <Text style={styles.error}>{error}</Text>}
 
@@ -213,17 +216,17 @@ export const FriendsSection: React.FC<FriendsSectionProps> = ({ onFriendsChanged
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { paddingVertical: 20 },
-  title: { fontSize: 18, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline },
-  groupTitle: { fontSize: 13, fontWeight: '700', color: theme.colors.primaryDark, marginTop: 16, fontFamily: theme.fonts.label },
+  title: { fontSize: 18, fontWeight: '800', color: c.onSurface, fontFamily: theme.fonts.headline },
+  groupTitle: { fontSize: 13, fontWeight: '700', color: c.primaryDark, marginTop: 16, fontFamily: theme.fonts.label },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  name: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
-  email: { fontSize: 12, color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
-  info: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 10, fontFamily: theme.fonts.body },
-  error: { fontSize: 13, color: theme.colors.error, marginTop: 10, fontFamily: theme.fonts.body },
-  preview: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: theme.borderRadius.lg, backgroundColor: theme.colors.secondaryContainer },
+  name: { fontSize: 15, fontWeight: '700', color: c.onSurface, fontFamily: theme.fonts.body },
+  email: { fontSize: 12, color: c.onSurfaceVariant, fontFamily: theme.fonts.label },
+  info: { fontSize: 13, color: c.onSurfaceVariant, marginTop: 10, fontFamily: theme.fonts.body },
+  error: { fontSize: 13, color: c.error, marginTop: 10, fontFamily: theme.fonts.body },
+  preview: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: theme.borderRadius.lg, backgroundColor: c.secondaryContainer },
   previewText: { flex: 1 },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primary },
-  avatarText: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
-});
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
+  avatarText: { fontSize: 18, fontWeight: '800', color: c.onPrimary },
+}));

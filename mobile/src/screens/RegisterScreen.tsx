@@ -8,6 +8,7 @@ import { ApiError } from '../api/client';
 import Lock from 'lucide-react-native/icons/lock';
 import Mail from 'lucide-react-native/icons/mail';
 import User from 'lucide-react-native/icons/user';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface RegisterScreenProps {
   onRegisterSuccess: () => void;
@@ -15,6 +16,7 @@ interface RegisterScreenProps {
 }
 
 export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSuccess, onNavigateToLogin }) => {
+  const styles = useStyles();
   const { register } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -108,10 +110,10 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onRegisterSucces
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   flex: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     flexGrow: 1,
@@ -121,7 +123,7 @@ const styles = StyleSheet.create({
   wordmark: {
     fontSize: 14,
     fontWeight: '800',
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontFamily: theme.fonts.headline,
     marginBottom: 32,
     textAlign: 'center',
@@ -129,13 +131,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 14,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
     marginTop: 6,
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 13,
-    color: theme.colors.error,
+    color: c.error,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
     marginTop: 8,
@@ -161,13 +163,13 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
   },
   footerLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontFamily: theme.fonts.label,
   },
-});
+}));

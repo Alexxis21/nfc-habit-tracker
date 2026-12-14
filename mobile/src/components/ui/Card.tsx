@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { theme } from '../../theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 interface CardProps {
   children: React.ReactNode;
@@ -9,22 +10,25 @@ interface CardProps {
 }
 
 export const Card: React.FC<CardProps> = ({ children, style, variant = 'elevated' }) => {
+  const styles = useStyles();
+  const {colors} = useTheme();
+
   const getCardStyle = (): ViewStyle => {
     switch (variant) {
       case 'flat':
         return {
-          backgroundColor: theme.colors.surfaceContainer,
+          backgroundColor: colors.surfaceContainer,
         };
       case 'outlined':
         return {
-          backgroundColor: theme.colors.surface,
+          backgroundColor: colors.surface,
           borderWidth: 1,
-          borderColor: theme.colors.outlineVariant,
+          borderColor: colors.outlineVariant,
         };
       case 'elevated':
       default:
         return {
-          backgroundColor: theme.colors.surface,
+          backgroundColor: colors.surface,
           ...theme.shadows.card,
         };
     }
@@ -33,11 +37,11 @@ export const Card: React.FC<CardProps> = ({ children, style, variant = 'elevated
   return <View style={[styles.card, getCardStyle(), style]}>{children}</View>;
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   card: {
     borderRadius: theme.borderRadius.xl,
     padding: theme.spacing.cardPadding,
     marginVertical: 6,
     width: '100%',
   },
-});
+}));

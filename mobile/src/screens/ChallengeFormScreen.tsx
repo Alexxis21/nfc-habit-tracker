@@ -9,6 +9,7 @@ import { FriendDto, getFriends } from '../api/friends';
 import { createChallenge } from '../api/challenges';
 import { addDays, formatShortDate, startOfToday, toIsoDate } from '../utils/challengeDates';
 import { TemplateDropdown } from '../components/TemplateDropdown';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 const START_OPTIONS = [
   { offset: 0, label: 'Today' },
@@ -25,6 +26,8 @@ interface ChallengeFormScreenProps {
 }
 
 export const ChallengeFormScreen: React.FC<ChallengeFormScreenProps> = ({ onBack, onCreated }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [templates, setTemplates] = useState<HabitTemplateDto[]>([]);
   const [friends, setFriends] = useState<FriendDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,7 +105,7 @@ export const ChallengeFormScreen: React.FC<ChallengeFormScreenProps> = ({ onBack
       </TouchableOpacity>
       <Text style={styles.title}>New challenge</Text>
 
-      {isLoading && <ActivityIndicator size="large" color={theme.colors.primary} style={styles.loader} />}
+      {isLoading && <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />}
       {loadError && <Text style={styles.error}>{loadError}</Text>}
 
       {!isLoading && !loadError && (
@@ -170,19 +173,19 @@ export const ChallengeFormScreen: React.FC<ChallengeFormScreenProps> = ({ onBack
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background },
+const useStyles = makeStyles((c) => ({
+  container: { flex: 1, backgroundColor: c.background },
   content: { padding: theme.spacing.containerMargin, paddingBottom: 40 },
-  back: { fontSize: 15, color: theme.colors.primaryDark, fontWeight: '600', marginBottom: 8 },
-  title: { fontSize: 26, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline, marginBottom: 12 },
+  back: { fontSize: 15, color: c.primaryDark, fontWeight: '600', marginBottom: 8 },
+  title: { fontSize: 26, fontWeight: '800', color: c.onSurface, fontFamily: theme.fonts.headline, marginBottom: 12 },
   loader: { marginTop: 24 },
-  label: { fontSize: 13, fontWeight: '700', color: theme.colors.onSurfaceVariant, marginTop: 16, marginBottom: 8, fontFamily: theme.fonts.label },
+  label: { fontSize: 13, fontWeight: '700', color: c.onSurfaceVariant, marginTop: 16, marginBottom: 8, fontFamily: theme.fonts.label },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: theme.borderRadius.full, backgroundColor: theme.colors.surfaceContainer },
-  chipSelected: { backgroundColor: theme.colors.secondaryContainer, borderWidth: 1.5, borderColor: theme.colors.primary },
-  chipText: { fontSize: 13, color: theme.colors.onSurfaceVariant, fontFamily: theme.fonts.label },
-  chipTextSelected: { color: theme.colors.primaryDark, fontWeight: '700' },
-  hint: { fontSize: 12, color: theme.colors.outline, marginTop: 8, fontFamily: theme.fonts.body },
-  error: { fontSize: 13, color: theme.colors.error, marginTop: 16, fontFamily: theme.fonts.body },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: theme.borderRadius.full, backgroundColor: c.surfaceContainer },
+  chipSelected: { backgroundColor: c.secondaryContainer, borderWidth: 1.5, borderColor: c.primary },
+  chipText: { fontSize: 13, color: c.onSurfaceVariant, fontFamily: theme.fonts.label },
+  chipTextSelected: { color: c.primaryDark, fontWeight: '700' },
+  hint: { fontSize: 12, color: c.outline, marginTop: 8, fontFamily: theme.fonts.body },
+  error: { fontSize: 13, color: c.error, marginTop: 16, fontFamily: theme.fonts.body },
   submit: { marginTop: 24 },
-});
+}));

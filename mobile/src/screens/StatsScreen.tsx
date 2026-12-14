@@ -9,10 +9,13 @@ import { getStats, StatsDto } from '../api/stats';
 import { ApiError } from '../api/client';
 import { maxBarCount, pickBestStreak, toDailyBars, toWeeklyBars, topConsistent } from '../utils/statsView';
 import { HabitIcon } from '../components/ui/HabitIcon';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 type Range = 'weekly' | 'monthly';
 
 export const StatsScreen: React.FC = () => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [range, setRange] = useState<Range>('weekly');
   const [stats, setStats] = useState<StatsDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +74,7 @@ export const StatsScreen: React.FC = () => {
 
       {isLoading && (
         <View style={styles.statusBox}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       )}
 
@@ -155,10 +158,10 @@ export const StatsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     padding: theme.spacing.containerMargin,
@@ -167,21 +170,21 @@ const styles = StyleSheet.create({
   subhead: {
     fontSize: 12,
     fontWeight: '700',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     letterSpacing: 1,
     fontFamily: theme.fonts.label,
   },
   title: {
     fontSize: 26,
     fontWeight: '800',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
     marginTop: 2,
     marginBottom: 16,
   },
   segmentContainer: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     padding: 4,
     marginBottom: 16,
@@ -193,17 +196,17 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.full,
   },
   segmentBtnActive: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     ...theme.shadows.card,
   },
   segmentText: {
     fontSize: 13,
     fontWeight: '600',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   segmentTextActive: {
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '700',
   },
   chartCard: {
@@ -218,20 +221,20 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   cardTitleSmall: {
     fontSize: 12,
     fontWeight: '700',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     letterSpacing: 0.6,
     fontFamily: theme.fonts.label,
     marginBottom: 12,
   },
   chartSub: {
     fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     marginBottom: 16,
     fontFamily: theme.fonts.label,
   },
@@ -249,19 +252,19 @@ const styles = StyleSheet.create({
   barTrack: {
     width: 16,
     height: 110,
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
   barFill: {
     width: '100%',
-    backgroundColor: theme.colors.primary,
+    backgroundColor: c.primary,
     borderRadius: theme.borderRadius.full,
   },
   barLabel: {
     fontSize: 11,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     marginTop: 6,
     fontFamily: theme.fonts.label,
   },
@@ -278,7 +281,7 @@ const styles = StyleSheet.create({
     marginLeft: 16,
     fontSize: 14,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     lineHeight: 20,
     fontFamily: theme.fonts.body,
   },
@@ -294,7 +297,7 @@ const styles = StyleSheet.create({
     width: 130,
     fontSize: 13,
     fontWeight: '600',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.label,
   },
   consistentNameRow: {
@@ -306,7 +309,7 @@ const styles = StyleSheet.create({
   consistentBarBg: {
     flex: 1,
     height: 8,
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     marginHorizontal: 10,
     overflow: 'hidden',
@@ -318,7 +321,7 @@ const styles = StyleSheet.create({
   consistentPercent: {
     fontSize: 12,
     fontWeight: '700',
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     width: 36,
     textAlign: 'right',
   },
@@ -328,16 +331,16 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 13,
-    color: theme.colors.error,
+    color: c.error,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
     marginVertical: 24,
   },
   emptyText: {
     fontSize: 13,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.body,
     textAlign: 'center',
     marginVertical: 24,
   },
-});
+}));

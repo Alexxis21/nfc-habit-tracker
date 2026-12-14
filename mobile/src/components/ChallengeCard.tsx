@@ -6,6 +6,7 @@ import { Button } from './ui/Button';
 import { ChallengeDetailsDto } from '../api/challenges';
 import { challengeTimeLabel, formatShortDate } from '../utils/challengeDates';
 import { HabitIcon } from './ui/HabitIcon';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface ChallengeCardProps {
   details: ChallengeDetailsDto;
@@ -15,6 +16,7 @@ interface ChallengeCardProps {
 }
 
 export const ChallengeCard: React.FC<ChallengeCardProps> = ({ details, busy = false, onAccept, onDecline }) => {
+  const styles = useStyles();
   const { challenge, standings, invitedNames } = details;
   const isInvitation = challenge.myStatus === 'INVITED';
 
@@ -67,23 +69,23 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({ details, busy = fa
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { marginTop: 12, paddingVertical: 14 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   icon: {},
   headerText: { flex: 1 },
-  title: { fontSize: 16, fontWeight: '800', color: theme.colors.onSurface, fontFamily: theme.fonts.headline },
-  subtitle: { fontSize: 12, color: theme.colors.onSurfaceVariant, marginTop: 2, fontFamily: theme.fonts.body },
+  title: { fontSize: 16, fontWeight: '800', color: c.onSurface, fontFamily: theme.fonts.headline },
+  subtitle: { fontSize: 12, color: c.onSurfaceVariant, marginTop: 2, fontFamily: theme.fonts.body },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 8, borderRadius: theme.borderRadius.md },
-  rowMe: { backgroundColor: theme.colors.secondaryContainer },
-  rank: { width: 26, fontSize: 15, textAlign: 'center', fontWeight: '700', color: theme.colors.onSurface },
+  rowMe: { backgroundColor: c.secondaryContainer },
+  rank: { width: 26, fontSize: 15, textAlign: 'center', fontWeight: '700', color: c.onSurface },
   middle: { flex: 1 },
   nameLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  name: { flexShrink: 1, fontSize: 14, fontWeight: '700', color: theme.colors.onSurface, fontFamily: theme.fonts.body },
-  done: { fontSize: 11, fontWeight: '700', color: theme.colors.primaryDark, marginLeft: 6 },
-  barTrack: { height: 6, borderRadius: 3, backgroundColor: theme.colors.surfaceContainer, marginTop: 5, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 3, backgroundColor: theme.colors.primary },
-  count: { width: 56, textAlign: 'right', fontSize: 13, fontWeight: '800', color: theme.colors.primaryDark, fontFamily: theme.fonts.headline },
-  invited: { fontSize: 12, color: theme.colors.outline, marginTop: 6, marginHorizontal: 8, fontFamily: theme.fonts.body },
+  name: { flexShrink: 1, fontSize: 14, fontWeight: '700', color: c.onSurface, fontFamily: theme.fonts.body },
+  done: { fontSize: 11, fontWeight: '700', color: c.primaryDark, marginLeft: 6 },
+  barTrack: { height: 6, borderRadius: 3, backgroundColor: c.surfaceContainer, marginTop: 5, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: c.primary },
+  count: { width: 56, textAlign: 'right', fontSize: 13, fontWeight: '800', color: c.primaryDark, fontFamily: theme.fonts.headline },
+  invited: { fontSize: 12, color: c.outline, marginTop: 6, marginHorizontal: 8, fontFamily: theme.fonts.body },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
-});
+}));

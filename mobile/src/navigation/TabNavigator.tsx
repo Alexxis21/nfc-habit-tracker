@@ -18,6 +18,7 @@ import Settings from 'lucide-react-native/icons/settings';
 import Trophy from 'lucide-react-native/icons/trophy';
 import User from 'lucide-react-native/icons/user';
 import type { LucideIcon } from 'lucide-react-native';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 type Tab = 'home' | 'stats' | 'profile' | 'settings' | 'leaderboard';
 type Overlay = 'none' | 'form' | 'edit' | 'detail' | 'challengeForm';
@@ -35,6 +36,8 @@ interface TabNavigatorProps {
 }
 
 export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [overlay, setOverlay] = useState<Overlay>('none');
@@ -161,7 +164,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
               <View>
                 <tab.icon
                 size={22}
-                color={isActive ? theme.colors.primaryDark : theme.colors.outline}
+                color={isActive ? colors.primaryDark : colors.outline}
                 strokeWidth={isActive ? 2.25 : 1.75}
               />
                 {tab.key === 'profile' && pendingInvites > 0 && (
@@ -181,10 +184,10 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({ onLogout }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.background,
+    backgroundColor: c.background,
   },
   content: {
     flex: 1,
@@ -192,9 +195,9 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     height: 64,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: c.surface,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceContainer,
+    borderTopColor: c.surfaceContainer,
     justifyContent: 'space-around',
     alignItems: 'center',
     paddingBottom: 4,
@@ -208,7 +211,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.borderRadius.lg,
   },
   tabItemActive: {
-    backgroundColor: theme.colors.secondaryContainer,
+    backgroundColor: c.secondaryContainer,
   },
   badge: {
     position: 'absolute',
@@ -218,24 +221,24 @@ const styles = StyleSheet.create({
     height: 16,
     paddingHorizontal: 4,
     borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.error,
+    backgroundColor: c.notification,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
-    color: '#FFFFFF',
+    color: c.onPrimary,
     fontSize: 10,
     fontWeight: '700',
   },
   tabLabel: {
     fontSize: 10,
     fontWeight: '600',
-    color: theme.colors.outline,
+    color: c.outline,
     marginTop: 2,
     fontFamily: theme.fonts.label,
   },
   tabLabelActive: {
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '700',
   },
-});
+}));

@@ -8,6 +8,7 @@ import { HabitIcon } from './ui/HabitIcon';
 import Flame from 'lucide-react-native/icons/flame';
 import Check from 'lucide-react-native/icons/check';
 import Square from 'lucide-react-native/icons/square';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 
 interface HabitCardProps {
   habit: Habit;
@@ -16,6 +17,8 @@ interface HabitCardProps {
 }
 
 export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleComplete }) => {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const progressRatio = getProgressRatio(habit.streak, habit.targetDaysPerWeek, habit.completedToday);
 
   return (
@@ -30,7 +33,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
             <Text style={styles.title} numberOfLines={1}>
               {habit.title}
             </Text>
-            <Text style={styles.streakText}><Flame size={14} color={theme.colors.primary} /> {habit.streak} Day Streak</Text>
+            <Text style={styles.streakText}><Flame size={14} color={colors.primary} /> {habit.streak} Day Streak</Text>
           </View>
 
           <TouchableOpacity
@@ -38,7 +41,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
             onPress={() => onToggleComplete(habit.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={styles.linkIcon}>{habit.completedToday ? <Check size={14} color={theme.colors.primary} /> : <Square size={14} color={theme.colors.primary} />}</Text>
+            <Text style={styles.linkIcon}>{habit.completedToday ? <Check size={14} color={colors.primary} /> : <Square size={14} color={colors.primary} />}</Text>
           </TouchableOpacity>
         </View>
 
@@ -61,7 +64,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({ habit, onPress, onToggleCo
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   cardContainer: {
     padding: 16,
   },
@@ -74,7 +77,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: theme.colors.secondaryContainer,
+    backgroundColor: c.secondaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -88,12 +91,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '700',
-    color: theme.colors.onSurface,
+    color: c.onSurface,
     fontFamily: theme.fonts.headline,
   },
   streakText: {
     fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     marginTop: 2,
     fontFamily: theme.fonts.label,
   },
@@ -102,13 +105,13 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: theme.borderRadius.md,
     borderWidth: 1,
-    borderColor: theme.colors.outlineVariant,
+    borderColor: c.outlineVariant,
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkIcon: {
     fontSize: 14,
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
     fontWeight: '700',
   },
   progressRow: {
@@ -116,13 +119,13 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 8,
-    backgroundColor: theme.colors.surfaceContainer,
+    backgroundColor: c.surfaceContainer,
     borderRadius: theme.borderRadius.full,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: theme.colors.primary,
+    backgroundColor: c.primary,
     borderRadius: theme.borderRadius.full,
   },
   progressLabelRow: {
@@ -131,7 +134,7 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
+    color: c.onSurfaceVariant,
     fontFamily: theme.fonts.label,
   },
   statusLabel: {
@@ -140,9 +143,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.label,
   },
   statusDone: {
-    color: theme.colors.primaryDark,
+    color: c.primaryDark,
   },
   statusPending: {
-    color: theme.colors.outline,
+    color: c.outline,
   },
-});
+}));
